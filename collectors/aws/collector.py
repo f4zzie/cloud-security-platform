@@ -56,6 +56,8 @@ class AwsCollector:
         account.listed_types = ["aws.cloudformation.stack", "aws.codebuild.project"]
         progress(f"{label}: buckets")
         data.collect_buckets(reader, keys)
+        if session.lost:
+            progress(f"{label}: {session.lost}. The rest is recorded as not read.")
         return reader, account
 
     @staticmethod
