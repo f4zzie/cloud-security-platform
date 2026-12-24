@@ -61,12 +61,12 @@ class Reader:
 
     def listing(
         self, service: str, method: str, key: str, region: str | None = None, *, types: Iterable[str], **params: Any
-    ) -> list[dict[str, Any]]:  # fmt: skip
+    ) -> list[Any]:  # fmt: skip
         """All items of a paginated listing. Pages read before a failure are kept; the gap says
         that items of ``types`` may be missing."""
         client = self.session.client(service, region)
         operation = client.meta.method_to_api_mapping[method]
-        items: list[dict[str, Any]] = []
+        items: list[Any] = []
         try:
             if client.can_paginate(method):
                 for page in client.get_paginator(method).paginate(**params):

@@ -1,12 +1,25 @@
 /** Tables and small pieces that several pages share. */
 import { Link } from "react-router";
-import type { Asset, Fix, PathBrief } from "../api";
+import type { Asset, Fix, PathBrief, SearchState } from "../api";
 import { useScan } from "../hooks";
-import { assetType, shortId } from "../lib/format";
+import { assetType, plural, shortId } from "../lib/format";
 import { AssuranceTag, Code, SeverityTag } from "./ui";
 
 export function useAccountNames(): Record<string, string> {
   return Object.fromEntries(useScan().accounts.map((a) => [a.id, a.name || a.id]));
+}
+
+const LIMITS: Record<string, string> = {
+  arrivals_per_node: "some resources can be reached in more ways than are followed",
+  max_steps: "some routes are longer than the longest one followed",
+};
+
+/** Says when the list of paths is not complete, and why. */
+export function SearchLimits({ search }: { search: SearchState }) {
+  if (search.complete) return null;
+  const reasons = search.limits_hit.map((name) => LIMITS[name] ?? name);
+  if (search.truncated_pairs) reasons.push(`${plural(search.truncated_pairs, "pair")} of start and target ${search.truncated_pairs === 1 ? "has" : "have"} more routes`);
+  return <p className="notice warn">More paths may exist than are listed: {reasons.join("; ")}.</p>;
 }
 
 export function AssetLink({ id, name }: { id: string; name?: string }) {

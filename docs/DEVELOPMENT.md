@@ -15,7 +15,7 @@ Run `make lint test` before a change is finished. [TESTING](TESTING.md) lists th
 
 - `analyzers` and `attack_paths` know neither database, HTTP nor a cloud library. Routes contain no logic.
 - "Not readable" is never the same as "absent". Use `asset.is_unknown(field)`; a check returns `unknown`, an edge becomes conditional.
-- Every edge needs evidence. A step that a control stops is recorded with `_block`, not dropped.
+- Every edge needs evidence. A step that a control stops is recorded with `Workbench.block`, not dropped.
 - "Validated" refers to configuration. Do not describe a path as exploitable.
 
 ## Adding things

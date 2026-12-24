@@ -1,12 +1,12 @@
 [project]
 name = "cloud-security-platform"
-version = "0.1.0"
+version = "0.2.0a1"
 description = "Cloud security posture and attack path analysis from read-only configuration data"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
 dependencies = [
-  "fastapi>=0.115",
+  "fastapi>=0.121",
   "uvicorn>=0.32",
   "pydantic>=2.9",
   "pydantic-settings>=2.6",
@@ -38,7 +38,7 @@ dev = [
   "pytest>=8.3",
   "pytest-cov>=6",
   "httpx>=0.28",
-  "moto[ec2,elbv2,iam,s3,rds,awslambda,kms,secretsmanager,ssm,cloudtrail,guardduty,config,organizations,sts]>=5.0",
+  "moto[ec2,elbv2,iam,s3,rds,awslambda,kms,secretsmanager,ssm,cloudtrail,guardduty,config,organizations,sts,cloudformation]>=5.0",
   "ruff>=0.8",
   "mypy>=1.13",
   "types-pyyaml",

@@ -1,0 +1,9 @@
+# Used by "make secrets". The three values are made up for tests and never protected anything.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "made-up values in tests"
+condition = "AND"
+paths = ['''^tests/app/test_errors\.py$''', '''^tests/app/test_sessions\.py$''', '''^tests/integration/collectors/lab\.py$''']
+regexes = ['''Zq8-kfW2pL0x_vN5tR7yB3mC9dH1sJ4gQ6''', '''hunter2-must-never-appear''']

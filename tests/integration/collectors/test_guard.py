@@ -36,7 +36,10 @@ def test_list_holds_only_reads(service: str, operation: str) -> None:
 
 
 def test_exceptions_stay_minimal() -> None:
-    assert {("iam", "GenerateServiceLastAccessedDetails")} == READ_EXCEPTIONS
+    assert {
+        ("iam", "GenerateServiceLastAccessedDetails"),  # starts a report about past use
+        ("codebuild", "BatchGetProjects"),  # a read, listed as such by AWS
+    } == READ_EXCEPTIONS
 
 
 def _never_sent(session: AwsSession) -> list[Any]:
@@ -135,7 +138,8 @@ def test_a_full_collection_makes_only_listed_calls(aws: None) -> None:
         patch.setattr(ReadOnlyGuard, "check", spy)
         AwsCollector([AwsTarget(regions=("us-east-1",))]).collect()
     assert len(calls) > 30
-    assert all(c.startswith(READ_VERBS) for c in calls)
+    exceptions = {operation for _, operation in READ_EXCEPTIONS}
+    assert all(c.startswith(READ_VERBS) or c in exceptions for c in calls)
 
 
 def test_shipped_policy_matches_the_list() -> None:

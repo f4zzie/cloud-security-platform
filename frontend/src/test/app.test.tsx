@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router";
+import { BrowserRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Role } from "../api";
 import { App } from "../app";
@@ -68,13 +68,14 @@ beforeEach(() => {
 });
 
 function open(path: string) {
+  window.history.replaceState(null, "", path);
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <MemoryRouter initialEntries={[path]}>
+      <BrowserRouter>
         <SessionProvider>
           <App />
         </SessionProvider>
-      </MemoryRouter>
+      </BrowserRouter>
     </QueryClientProvider>,
   );
 }
@@ -152,12 +153,22 @@ describe("attack paths", () => {
     open("/scan/1/paths");
     expect(await screen.findByText(/not proof that none exist/)).toBeTruthy();
   });
+
+  it("says that the search stopped at a limit, and why", async () => {
+    const search = { complete: false, limits_hit: ["arrivals_per_node"], truncated_pairs: 2 };
+    answers["GET /scans/1/paths"] = { items: [brief], total: 1, starts: [], targets: [], search, implied: 0, disclaimer: "" };
+    open("/scan/1/paths");
+    const note = await screen.findByText(/More paths may exist than are listed/);
+    expect(note.textContent).toContain("in more ways than are followed");
+    expect(note.textContent).toContain("2 pairs of start and target have more routes");
+  });
 });
 
 describe("errors", () => {
   it("shows the message with the request id and tries again", async () => {
     let broken = true;
     answers["GET /scans/1/blocked"] = { items: [] };
+    answers["GET /techniques"] = { items: [], not_covered: [{ permissions: "ecs:ExecuteCommand", reason: "containers are not collected" }] };
     answers["GET /scans/1/gaps"] = () => (broken ? failure(500, "Something went wrong on the server.") : json({ items: [] }));
     open("/scan/1/coverage");
     const alert = await screen.findByRole("alert");
@@ -165,6 +176,7 @@ describe("errors", () => {
     broken = false;
     await userEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Every read succeeded")).toBeTruthy();
+    expect(screen.getByText("ecs:ExecuteCommand")).toBeTruthy(); // the limits of the analysis stand next to its gaps
   });
 
   it("explains an unknown scan and an unknown page", async () => {

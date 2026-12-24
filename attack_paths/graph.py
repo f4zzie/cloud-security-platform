@@ -7,6 +7,7 @@ import json
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import IntEnum, StrEnum
+from functools import cached_property
 from typing import Any
 
 
@@ -92,7 +93,7 @@ class Fix:
     cli: str = ""
     terraform: str = ""
 
-    @property
+    @cached_property
     def id(self) -> str:
         return _digest(self.kind, self.target, json.dumps(self.params, sort_keys=True))
 
@@ -133,7 +134,7 @@ class Edge:
         if self.assurance is Assurance.THEORETICAL and not self.prerequisites:
             raise ValueError(f"theoretical edge {self.source} -> {self.target} names no prerequisite")
 
-    @property
+    @cached_property
     def id(self) -> str:
         return _digest(self.source, self.target, self.type.value, self.technique)
 
@@ -184,7 +185,7 @@ class Graph:
     def __init__(self) -> None:
         self.nodes: dict[str, Node] = {}
         self.edges: dict[str, Edge] = {}
-        self.blocked: list[BlockedStep] = []
+        self.blocked: dict[BlockedStep, None] = {}  # in the order they were found, each once
         self._out: dict[str, list[Edge]] = {}
 
     def add_node(self, node: Node) -> str:
@@ -203,6 +204,9 @@ class Graph:
             outgoing.remove(known)
         self.edges[edge.id] = edge
         outgoing.append(edge)
+
+    def block(self, step: BlockedStep) -> None:
+        self.blocked[step] = None
 
     def outgoing(self, node_id: str) -> list[Edge]:
         return self._out.get(node_id, [])

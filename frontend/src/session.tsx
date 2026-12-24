@@ -61,7 +61,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         accept(info);
       },
       logout: async () => {
-        await request("POST", "/auth/logout");
+        // The session must end even if the page is left before the server has answered.
+        await request("POST", "/auth/logout", { keepalive: true });
         setUser(null);
         client.clear();
       },

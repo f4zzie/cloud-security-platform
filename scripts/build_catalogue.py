@@ -8,7 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from analyzers.checks import CHECKS
-from attack_paths.escalation import TECHNIQUES
+from attack_paths.escalation import NOT_COVERED, TECHNIQUES
 
 OUTPUT = Path(__file__).resolve().parent.parent / "docs" / "CHECKS.md"
 
@@ -34,8 +34,15 @@ def render() -> str:
     lines += ["| Technique | Permissions | Also needed |", "|---|---|---|"]
     for t in TECHNIQUES:
         permissions = ", ".join(f"`{p}`" for p in t.permissions)
-        needs = t.prerequisites if isinstance(t.prerequisites, str) else "; ".join(t.prerequisites)
+        needs = t.prerequisites + (f" Always conditional: {t.assumption}." if t.assumption else "")
         lines.append(f"| [{t.name}]({t.reference}) | {permissions} | {needs} |")
+    lines += [
+        "",
+        "Known techniques that are not evaluated. The Coverage page and every HTML report list them too.",
+        "",
+    ]
+    lines += ["| Permissions | Reason |", "|---|---|"]
+    lines += [f"| {permissions} | {reason} |" for permissions, reason in NOT_COVERED]
     return "\n".join(lines) + "\n"
 
 

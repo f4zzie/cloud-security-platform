@@ -7,7 +7,7 @@ created only by Alembic (`cspm migrate`, `backend/migrations`). Times are stored
 |---|---|
 | `users` | Name, Argon2id hash, role |
 | `sessions` | HMAC of the session token, idle and absolute expiry |
-| `login_failures` | Recent failed logins, for throttling |
+| `login_throttle` | Counters of password attempts |
 | `audit_log` | Who did what and when. Triggers refuse `UPDATE` and `DELETE` |
 | `cloud_accounts` | Account id, profile or role name, external ID, regions. No keys |
 | `scans` | Status, source, `synthetic` flag, scope (hash of provider and accounts), summary, choke points |
@@ -24,7 +24,7 @@ created only by Alembic (`cspm migrate`, `backend/migrations`). Times are stored
 | `risk_scores` | Factors behind the score of a path, finding or resource |
 | `remediation_items`, `remediation_events` | Tracked work and its history |
 
-`login_failures`, `scan_assets`, `blocked_steps` and `remediation_events` are additions to the specification.
+`login_throttle`, `scan_assets`, `blocked_steps` and `remediation_events` are additions to the specification.
 
 Deleting a scan removes its results and the asset versions that no other scan uses. Remediation items stay.
 

@@ -39,6 +39,10 @@ Every step is **validated**: all configuration conditions were evaluated and hol
 - `batch-1` has a public address and an open security group, but its network ACL blocks internet traffic.
 - `reporting` may read `meridian-payroll`, but cannot use the KMS key that encrypts it.
 
+Further down, the page names the escalation techniques that the product does not evaluate, and those it does.
+
+![Coverage](screenshots/coverage.png)
+
 ## 5. The most effective fix
 
 ![Choke points](screenshots/choke-points.png)

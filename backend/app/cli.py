@@ -72,6 +72,12 @@ def cmd_create_admin(args: argparse.Namespace) -> None:
         print(f"Password (shown once): {generated}")
 
 
+def cmd_unlock(args: argparse.Namespace) -> None:
+    with _factory(get_settings())() as db:
+        count = auth.unlock(db, ACTOR, args.username)
+    print(f"Ended {count} login wait(s) for {args.username}.")
+
+
 def cmd_seed_demo(args: argparse.Namespace) -> None:
     settings = get_settings()
     factory = _factory(settings)
@@ -146,6 +152,9 @@ def parser() -> argparse.ArgumentParser:
     admin.add_argument("username")
     admin.add_argument("--generate", action="store_true", help="generate a password and print it once")
     admin.set_defaults(run=cmd_create_admin)
+    unlock = commands.add_parser("unlock", help="end every login wait of a user name")
+    unlock.add_argument("username")
+    unlock.set_defaults(run=cmd_unlock)
     demo = commands.add_parser("seed-demo", help="load the fictional demo organisation")
     demo.add_argument("--again", action="store_true", help="add the demo scans even if they are present")
     demo.set_defaults(run=cmd_seed_demo)
