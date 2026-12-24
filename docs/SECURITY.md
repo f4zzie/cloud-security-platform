@@ -10,6 +10,8 @@
 - **Least privilege.** The policy for the scanner role is generated from the same list; a test compares the two.
 - **Azure and Google Cloud.** Every request other than `GET` is refused, except Google's `getIamPolicy`, which is a read
   sent as `POST`.
+- **Short sessions.** The session of the scanner role lasts one hour, is renewed only while a scan runs, and exists in memory only. A session that AWS
+  or an administrator ends early is not replaced. Error messages are stored without access key ids and without the output of credential programs.
 - **No keys.** The database stores profile names, role ARNs and external IDs. External IDs are not returned by the API.
 - Paths are derived from configuration. The product contains no code that attempts a step.
 
@@ -31,7 +33,8 @@ does not see. It is started without a shell, with validated arguments and withou
 | Leaks in errors and logs | Errors show a request id, not a stack trace; the log holds method, path, status and duration, no bodies or query strings |
 | Changed audit log | Database triggers refuse `UPDATE` and `DELETE` |
 
-The container runs as an unprivileged user with a read-only file system and without Linux capabilities.
+The container runs as an unprivileged user with a read-only file system, without Linux capabilities, and with limits on memory, processors and processes.
+`make image-test` checks user, file system and capabilities from the inside.
 
 ## What the operator must do
 
@@ -45,7 +48,15 @@ Not included: single sign-on, a second factor, access per account, and encryptio
 
 ## Checks
 
-`make audit` runs bandit, pip-audit and npm audit. Results are in [TEST_REPORT](TEST_REPORT.md).
+`make audit` runs bandit, pip-audit and npm audit; `make secrets` searches the whole git history with gitleaks. Results are in [TEST_REPORT](TEST_REPORT.md).
+`.gitleaks.toml` permits two made-up values in three test files and nothing else.
+
+Python and npm packages are installed from lockfiles with hashes. Container images are pinned by digest and GitHub Actions by commit. Dependabot proposes updates that are at least a week
+old; nobody but a person merges them. The workflow has read access to the repository and receives no secrets.
+
+## Reporting a flaw
+
+Use *Report a vulnerability* on the Security page of the GitHub repository if it is offered. Otherwise open an issue that asks for a private channel, without details. Never attach a real snapshot.
 
 ## Login limits
 

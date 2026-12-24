@@ -153,6 +153,15 @@ describe("attack paths", () => {
     open("/scan/1/paths");
     expect(await screen.findByText(/not proof that none exist/)).toBeTruthy();
   });
+
+  it("says that the search stopped at a limit, and why", async () => {
+    const search = { complete: false, limits_hit: ["arrivals_per_node"], truncated_pairs: 2 };
+    answers["GET /scans/1/paths"] = { items: [brief], total: 1, starts: [], targets: [], search, implied: 0, disclaimer: "" };
+    open("/scan/1/paths");
+    const note = await screen.findByText(/More paths may exist than are listed/);
+    expect(note.textContent).toContain("in more ways than are followed");
+    expect(note.textContent).toContain("2 pairs of start and target have more routes");
+  });
 });
 
 describe("errors", () => {

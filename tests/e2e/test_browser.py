@@ -199,6 +199,20 @@ def test_history(login: Login, shot: Shot) -> None:
     expect(page.locator("details[open]").get_by_label("After").first).to_contain_text("incident-debug")
 
 
+def test_coverage_names_what_is_not_evaluated(
+    login: Callable[..., Page], shot: Callable[[str], None]
+) -> None:
+    page = login()
+    page.get_by_role("link", name="Coverage").click()
+    panel = page.locator("section").filter(has=page.get_by_role("heading", name="escalation techniques"))
+    expect(panel.get_by_text("ecs:ExecuteCommand")).to_be_visible()
+    panel.get_by_text("techniques are evaluated").click()
+    expect(panel.get_by_role("link", name="Rewrite a bucket policy to admit oneself")).to_be_visible()
+    panel.scroll_into_view_if_needed()
+    panel.evaluate("e => e.scrollIntoView()")
+    shot("coverage")
+
+
 def test_inventory_and_override(login: Login, shot: Shot) -> None:
     page = login()
     page.goto("/scan/2/inventory")

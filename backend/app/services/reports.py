@@ -25,6 +25,11 @@ _environment = Environment(
     lstrip_blocks=True,
 )
 
+LIMITS = {
+    "arrivals_per_node": "some resources can be reached in more ways than are followed",
+    "max_steps": "some routes are longer than the longest one followed",
+}
+
 CSV_KINDS = ("paths", "findings", "assets")
 
 
@@ -56,7 +61,9 @@ def build(db: Session, scan: m.Scan) -> dict[str, Any]:
 
 
 def html(db: Session, scan: m.Scan) -> str:
-    return _environment.get_template("report.html").render(report=build(db, scan), max_paths=MAX_PATHS)
+    return _environment.get_template("report.html").render(
+        report=build(db, scan), max_paths=MAX_PATHS, limits=LIMITS
+    )
 
 
 def safe_cell(value: Any) -> Any:

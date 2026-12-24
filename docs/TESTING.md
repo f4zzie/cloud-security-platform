@@ -11,12 +11,15 @@ npm --prefix frontend ci
 | Command | Covers | Time |
 |---|---|---|
 | `uv run pytest tests/unit` | IAM evaluator, network, checks, graph, paths, choke points, risk, importers, adapters | 1 min |
-| `uv run pytest tests/integration` | AWS collector and read-only guard against moto | 2 min |
+| `uv run pytest tests/integration` | AWS collector, read-only guard, renewal and loss of sessions, against moto | 3 min |
 | `uv run pytest tests/app` | Migrations, API, roles, sessions, uploads, workflows, on SQLite | 2 min |
 | `uv run pytest tests/app -m postgres` | The same on PostgreSQL | 3 min |
 | `uv run pytest tests/e2e` | A real server and a real browser, with accessibility checks | 2 min |
 | `npm --prefix frontend test` | Graph layout, formatting, components | 5 s |
 | `make lint` | ruff, mypy, TypeScript | |
+| `make audit`, `make secrets` | Known vulnerabilities; secrets in the git history (needs Docker) | 1 min |
+| `make smoke` | The installed program with an empty database in a temporary directory | 20 s |
+| `make image-test` | Builds the image, starts it without network and checks its restrictions | 3 min |
 
 `make test` runs everything except PostgreSQL and the browser. The two halves of the integration tests are independent and can run at the
 same time: `tests/integration/collectors/test_aws_failures.py`, and the rest.
@@ -42,7 +45,12 @@ uv run playwright install chromium   # or set CSPM_TEST_BROWSER to an installed 
 uv run pytest tests/e2e
 ```
 
-Port 8102 must be free. `CSPM_SCREENSHOTS=docs/screenshots` writes the pictures used in the documentation.
+Port 8102 must be free. `CSPM_SCREENSHOTS=docs/screenshots` writes the pictures used in the documentation. `CSPM_TRACES=test-results` keeps a
+Playwright trace of each failed test; GitHub Actions stores them as an artifact.
+
+## AWS
+
+`scripts/validate_iam.py` compares the IAM evaluation with AWS's policy simulator in a test account of your own. It has not been run yet, see [AWS_VALIDATION](AWS_VALIDATION.md).
 
 ## Speed of the analysis
 

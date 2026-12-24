@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { EdgeDetail, PathBrief, PathDetail, PathGraph, PathList, PathStep } from "../api";
 import { AttackGraph } from "../components/graph";
-import { AssetLink, FixBlock, useAccountNames } from "../components/lists";
+import { AssetLink, FixBlock, SearchLimits, useAccountNames } from "../components/lists";
 import { TrackButton } from "../components/track";
 import { AssuranceTag, Empty, ErrorBox, Facts, Loading, PageTitle, Pager, Panel, Query, RiskFactors, Search, Select, SeverityTag, Tag } from "../components/ui";
 import { useFilters, useScan, useScanApi } from "../hooks";
@@ -106,11 +106,7 @@ export function PathsPage() {
           </button>
         )}
       </div>
-      {list.data && !list.data.search.complete && (
-        <p className="notice warn">
-          The search reached its limits ({list.data.search.limits_hit.join(", ") || `${list.data.search.truncated_pairs} pairs have more routes`}). More paths may exist than are listed.
-        </p>
-      )}
+      {list.data && <SearchLimits search={list.data.search} />}
       {scan.summary.paths > 0 && scan.summary.gaps > 0 && (
         <p className="notice">
           {plural(scan.summary.gaps, "read")} failed in this scan, so more paths may exist than are listed. See <Link to={`/scan/${scan.id}/coverage`}>Coverage</Link>.

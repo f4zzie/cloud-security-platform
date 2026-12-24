@@ -56,11 +56,13 @@ docker compose exec app cspm create-admin admin --generate
 docker compose exec app cspm seed-demo     # optional
 ```
 
-The application is at <http://localhost:8102>, PostgreSQL at 127.0.0.1:5442. Browsers accept the Secure
+Both ports are open on this machine only. The application is at <http://localhost:8102>, PostgreSQL at 127.0.0.1:5442. Browsers accept the Secure
 cookie on `localhost` without TLS. The container has no cloud credentials; give it some (a mounted profile
 or a workload role) only if it should scan real accounts.
 
 ## Scanning AWS
+
+Set `CSPM_LIVE_SCANS=true` in `.env` first; the example file and Docker Compose switch live scans off.
 
 1. Create a role in each account with the policy in `collectors/policies/aws-scanner-policy.json`. It holds
    exactly the read operations the collector uses. The page *Cloud accounts* offers the same file.
@@ -84,5 +86,4 @@ credentials and needs *Viewer* and *Security Reviewer*. Read [LIMITATIONS](LIMIT
 
 ## Updating
 
-Stop the server, back up the database, update the files, then `uv sync --frozen`, build the user interface
-again and run `uv run cspm migrate`. The server refuses to start on an outdated schema.
+See [OPERATIONS](OPERATIONS.md#upgrade), which also describes backup and restore.

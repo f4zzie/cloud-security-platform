@@ -1,6 +1,6 @@
 [project]
 name = "cloud-security-platform"
-version = "0.1.0"
+version = "0.2.0a1"
 description = "Cloud security posture and attack path analysis from read-only configuration data"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"

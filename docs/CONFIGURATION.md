@@ -19,7 +19,7 @@ variables win.
 | `CSPM_LOGIN_MAX_FAILURES` | `5` | Attempts per name and address before the first wait. Other limits are multiples, see SECURITY.md |
 | `CSPM_LOGIN_WINDOW_MINUTES` | `15` | Quiet period after which failures are forgotten, and the longest wait |
 | `CSPM_MAX_UPLOAD_MB` | `25` | Size of one uploaded file, at most 25 |
-| `CSPM_LIVE_SCANS` | `true` | `false` hides and refuses the collection from real accounts |
+| `CSPM_LIVE_SCANS` | `true`; `false` in `.env.example` and Docker Compose | `false` hides and refuses the collection from real accounts |
 | `CSPM_CHOKE_POINTS_VERIFIED` | `12` | How many candidate fixes are recomputed after a scan |
 | `CSPM_CHOKE_POINT_SECONDS` | `120` | Time limit for that; the page says when it was reached |
 
