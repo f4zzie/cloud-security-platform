@@ -81,3 +81,17 @@ The fingerprints of these three and of 40 random organisations and both demo sna
 - **Choke points**: every candidate fix is applied and recomputed by brute force; none may beat the ranking, and every fix
   must remove or weaken the step that proposes it.
 - **Failed reads**: the listings and the single reads of the collector are made to fail one at a time. Each must become a gap, and no check may pass because of it.
+
+## Interpreting search cost
+
+`uv run python scripts/benchmark.py --scales 1 2 4` reports assets, graph
+edges, queue removals, actual expansions, pairs with more results than retained,
+returned paths, wall time, CPU time, process high-water RSS (Linux) and completeness.
+An expansion means a state reached outgoing-edge traversal after the arrival
+and depth checks; not every queue removal expands. Memory is cumulative within
+the process, not memory allocated by a single case. Counts do not affect ranking.
+
+Repeated arrivals at shared nodes and competing results for the same pair reach
+different limits. Neither the path count nor a fast time means that all alternatives
+were considered. A pair cap alone also makes the result incomplete. A complete
+search describes only the supplied graph; it does not certify collector completeness.

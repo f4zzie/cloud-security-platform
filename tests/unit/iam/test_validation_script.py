@@ -81,6 +81,10 @@ def test_an_open_condition_agrees_only_with_a_named_missing_value() -> None:
     assert agrees(own, Simulated("implicitDeny", ("aws:MultiFactorAuthPresent",)))
     assert not agrees(own, Simulated("implicitDeny", ()))
     assert not agrees(own, Simulated("allowed", ()))
+    assert not agrees(own, Simulated("explicitDeny", ("aws:MultiFactorAuthPresent",)))
+    assert not agrees(own, Simulated("implicitDeny", ("aws:SourceIp",)))
+    assert not agrees(own, Simulated("implicitDeny", ("aws:SourceIp", "aws:MultiFactorAuthPresent")))
+    assert not agrees(own_answer(BY_ID["identity-allow"]), Simulated("allowed", ("aws:SourceIp",)))
 
 
 def test_offline_run_claims_nothing(capsys: pytest.CaptureFixture[str]) -> None:

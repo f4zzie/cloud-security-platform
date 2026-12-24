@@ -97,6 +97,11 @@ def test_the_search_stays_within_its_bounds(measured: Callable[[int], Measured])
         ways_into_targets = {(e.source, e.target) for e in graph.edges.values() if e.target in targets}
         entered = Bounds().arrivals_per_node * (len(graph.nodes) - len(targets) + len(ways_into_targets))
         assert one.count["search steps"] <= starts * entered
+        search = one.analysis.search
+        assert search.popped == one.count["search steps"]
+        assert 0 < search.expansions <= search.popped
+        assert not search.complete
+        assert "arrivals_per_node" in search.limits_hit
     growth = measured(2).count["search steps"] / measured(1).count["search steps"]
     assert growth <= 1.1 * measured(2).edges / measured(1).edges
 
