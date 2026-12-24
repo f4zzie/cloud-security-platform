@@ -235,6 +235,14 @@ export interface Gap {
   asset_id: string | null;
   field: string | null;
 }
+export interface Technique {
+  id: string;
+  name: string;
+  permissions: string[];
+  prerequisites: string;
+  assumption: string;
+  reference: string;
+}
 export interface Blocked {
   source: string;
   source_label: string;

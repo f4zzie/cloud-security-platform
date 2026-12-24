@@ -1,12 +1,13 @@
-import type { Blocked, Gap } from "../api";
+import type { Blocked, Gap, Technique } from "../api";
 import { useAccountNames } from "../components/lists";
 import { Empty, PageTitle, Panel, Query, Tag } from "../components/ui";
-import { useScanApi } from "../hooks";
+import { useApi, useScanApi } from "../hooks";
 import { assetType, shortId } from "../lib/format";
 
 export function CoveragePage() {
   const accounts = useAccountNames();
   const gaps = useScanApi<{ items: Gap[] }>("/gaps");
+  const techniques = useApi<{ items: Technique[]; not_covered: { permissions: string; reason: string }[] }>("/techniques");
   const blocked = useScanApi<{ items: Blocked[] }>("/blocked");
   return (
     <>
@@ -88,6 +89,62 @@ export function CoveragePage() {
               <Empty title="No step was stopped by a control" />
             )
           }
+        </Query>
+      </Panel>
+      <Panel title="AWS escalation techniques that are not evaluated" note="A path that needs one of these permissions is missing from the results. Review who holds them.">
+        <Query query={techniques} what="escalation techniques">
+          {(data) => (
+            <>
+              <div className="table">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Permissions</th>
+                      <th scope="col">Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.not_covered.map((n) => (
+                      <tr key={n.permissions}>
+                        <td>{n.permissions}</td>
+                        <td>{n.reason}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <details>
+                <summary>{data.items.length} techniques are evaluated</summary>
+                <div className="table">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Technique</th>
+                        <th scope="col">Permissions</th>
+                        <th scope="col">Also needed</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {data.items.map((t) => (
+                        <tr key={t.id}>
+                          <td>
+                            <a href={t.reference} target="_blank" rel="noreferrer">
+                              {t.name}
+                            </a>
+                          </td>
+                          <td>{t.permissions.join(", ")}</td>
+                          <td>
+                            {t.prerequisites}
+                            {t.assumption && <small>Always conditional: {t.assumption}</small>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            </>
+          )}
         </Query>
       </Panel>
     </>

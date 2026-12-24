@@ -61,6 +61,9 @@ class Account(_Model):
     # None means "could not be read"; an empty list means "none apply".
     scp_levels: list[PolicyLevel] | None = None
     rcp_levels: list[PolicyLevel] | None = None
+    # Asset types that later versions of the collector added and that were listed here. For a
+    # snapshot taken before, a type that is missing here is not known, which is not the same as none.
+    listed_types: list[str] = Field(default_factory=list)
 
 
 class Asset(_Model):
@@ -114,6 +117,12 @@ class SnapshotIndex:
     def short(self, asset_type: str, short_id: str | None) -> Asset | None:
         """Look up by the trailing identifier, e.g. ``sg-0abc``."""
         return self._short.get((asset_type, short_id)) if short_id else None
+
+    def all_known(self, asset_type: str, account_id: str) -> bool:
+        """Is every asset of a type from ``Account.listed_types`` in the snapshot?"""
+        account = self.accounts.get(account_id)
+        listed = account is not None and asset_type in account.listed_types
+        return listed and not self.gaps_for(asset_type, account_id)
 
     def gaps_for(self, asset_type: str, account_id: str, region: str | None = None) -> list[CoverageGap]:
         """Gaps that mean assets of this type may be missing from the snapshot."""

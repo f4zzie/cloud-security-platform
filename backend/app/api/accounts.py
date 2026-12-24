@@ -12,7 +12,7 @@ from sqlalchemy import select, text
 
 from analyzers.checks import CHECKS
 from attack_paths.analysis import DISCLAIMER
-from attack_paths.escalation import TECHNIQUES
+from attack_paths.escalation import NOT_COVERED, TECHNIQUES
 from backend.app import __version__
 from backend.app import models as m
 from backend.app.api.auth import Body
@@ -125,8 +125,11 @@ def checks(_: Viewer) -> dict[str, Any]:
 
 @router.get("/techniques")
 def techniques(_: Viewer) -> dict[str, Any]:
-    names = ("id", "name", "permissions", "prerequisites", "reference")
-    return {"items": [{n: getattr(t, n) for n in names} for t in TECHNIQUES]}
+    names = ("id", "name", "permissions", "prerequisites", "assumption", "reference")
+    return {
+        "items": [{n: getattr(t, n) for n in names} for t in TECHNIQUES],
+        "not_covered": [{"permissions": p, "reason": r} for p, r in NOT_COVERED],
+    }
 
 
 @router.get("/accounts")

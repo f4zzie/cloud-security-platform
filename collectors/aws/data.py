@@ -167,6 +167,27 @@ def collect_functions(reader: Reader, region: str) -> None:
         reader.field(asset, "tags", "lambda", "list_tags", region, Resource=arn, value=lambda r: dict(r.get("Tags") or {}))  # fmt: skip
 
 
+def collect_service_resources(reader: Reader, region: str) -> None:
+    """Stacks and build projects act with a role; whoever may change them acts with it too.
+
+    Parameters, outputs and environment variables are dropped here and never stored or logged."""
+    for stack in reader.listing(
+        "cloudformation", "describe_stacks", "Stacks", region, types=["aws.cloudformation.stack"]
+    ):
+        if stack["StackStatus"] != "DELETE_COMPLETE":
+            reader.add("aws.cloudformation.stack", stack["StackId"], region, name=stack["StackName"],
+                       tags=stack.get("Tags"), role=stack.get("RoleARN"))  # fmt: skip
+    names = reader.listing("codebuild", "list_projects", "projects", region, types=["aws.codebuild.project"])
+    for start in range(0, len(names), 100):  # the API takes at most 100 names
+        for project in reader.listing(
+            "codebuild", "batch_get_projects", "projects", region, types=["aws.codebuild.project"],
+            names=names[start : start + 100],
+        ):  # fmt: skip
+            tags = {t["key"]: t["value"] for t in project.get("tags") or []}
+            reader.add("aws.codebuild.project", project["arn"], region, name=project["name"], tags=tags,
+                       role=project.get("serviceRole"))  # fmt: skip
+
+
 def collect_secrets(reader: Reader, region: str, keys: Keys) -> None:
     for item in reader.listing(
         "secretsmanager", "list_secrets", "SecretList", region, types=["aws.secretsmanager.secret"]

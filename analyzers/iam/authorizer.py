@@ -327,16 +327,18 @@ class Authorizer:
         return list(dict.fromkeys(scopes))
 
     def data_access(
-        self, principal: Principal, asset: Asset, write: bool = False, object_arn: str | None = None
-    ) -> DataAccess | None:
+        self, principal: Principal, asset: Asset, write: bool = False, object_arn: str | None = None,
+        *, policy: Policy | None = None, key_policy: Policy | None = None,
+    ) -> DataAccess | None:  # fmt: skip
         """Can the principal read (or write) the contents of ``asset``?  None if not a data store.
 
         For a bucket the best result over all object prefixes is returned, or the result for
-        ``object_arn`` if one is given."""
+        ``object_arn`` if one is given. ``policy`` and ``key_policy`` answer the question as if the
+        policies of the asset and of its KMS key were replaced by these."""
         if asset.type == "aws.s3.bucket":
             action = "s3:PutObject" if write else "s3:GetObject"
             options = [
-                (s, self.check(principal, action, s, asset))
+                (s, self.check(principal, action, s, asset, policy=policy))
                 for s in ([object_arn] if object_arn else self.object_scopes(principal, action, asset))
             ]
             resource, decision = max(options, key=_informative)
@@ -344,11 +346,11 @@ class Authorizer:
             key, via = self._bucket_key(asset), f"s3.{asset.region}.amazonaws.com"
         elif asset.type == "aws.secretsmanager.secret":
             action = "secretsmanager:PutSecretValue" if write else "secretsmanager:GetSecretValue"
-            resource, decision = asset.id, self.check(principal, action, asset.id, asset)
+            resource, decision = asset.id, self.check(principal, action, asset.id, asset, policy=policy)
             key, via = asset.get("kms_key_arn"), f"secretsmanager.{asset.region}.amazonaws.com"
         elif asset.type == "aws.ssm.parameter":
             action = "ssm:PutParameter" if write else "ssm:GetParameter"
-            resource, decision = asset.id, self.check(principal, action, asset.id, asset)
+            resource, decision = asset.id, self.check(principal, action, asset.id, asset, policy=policy)
             key = asset.get("kms_key_arn") if asset.get("parameter_type") == "SecureString" else None
             via = f"ssm.{asset.region}.amazonaws.com"
         else:
@@ -356,17 +358,27 @@ class Authorizer:
         supporting: list[tuple[str, str, Decision]] = []
         if key and decision.possible:
             kms_action = "kms:GenerateDataKey" if write else "kms:Decrypt"
-            kms = self._kms(principal, kms_action, key, via, asset)
+            kms = self._kms(principal, kms_action, key, via, asset, key_policy)
             supporting.append((kms_action, key, kms))
             decision = _both(decision, kms, f"{kms_action} on {key}")
         return DataAccess(decision, action, resource, tuple(supporting))
+
+    def key_of(self, store: Asset) -> str | None:
+        """The KMS key that the contents of a data store are encrypted with, as far as one is named."""
+        if store.type == "aws.s3.bucket":
+            return self._bucket_key(store)
+        if store.type == "aws.ssm.parameter" and store.get("parameter_type") != "SecureString":
+            return None
+        return store.get("kms_key_arn")
 
     @staticmethod
     def _bucket_key(bucket: Asset) -> str | None:
         encryption = bucket.get("encryption") or {}
         return encryption.get("kms_key_arn") if encryption.get("algorithm") == "aws:kms" else None
 
-    def _kms(self, principal: Principal, action: str, key_arn: str, via: str, store: Asset) -> Decision:
+    def _kms(
+        self, principal: Principal, action: str, key_arn: str, via: str, store: Asset, policy: Policy | None = None
+    ) -> Decision:  # fmt: skip
         key = self.index.assets.get(key_arn)
         if key is None:
             note = "the KMS key is not in the snapshot, so its policy is not known"
@@ -394,7 +406,7 @@ class Authorizer:
         context = {"kms:ViaService": via}
         if principal.account_id:
             context["kms:CallerAccount"] = principal.account_id
-        return self.check(principal, action, key_arn, key, context)
+        return self.check(principal, action, key_arn, key, context, policy=policy)
 
     # -- S3 public access block -------------------------------------------------
 

@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from analyzers.checks import CHECKS
+from attack_paths.escalation import NOT_COVERED
 from backend.app import models as m
 from backend.app.services import queries
 
@@ -49,6 +50,7 @@ def build(db: Session, scan: m.Scan) -> dict[str, Any]:
         "external_findings": [queries.external_dict(e) for e in imported],
         "blocked_steps": queries.blocked(db, scan),
         "coverage_gaps": queries.gaps(db, scan),
+        "not_evaluated": [{"permissions": p, "reason": r} for p, r in NOT_COVERED] if scan.provider == "aws" else [],
         "remediation": [queries.remediation_dict(r) for r in remediation],
     }  # fmt: skip
 
