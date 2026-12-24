@@ -1,0 +1,33 @@
+Cloud Security Posture and Attack Path Analysis Platform
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+No third-party data set, rule set or source code is included.
+
+Sources that were read while writing original code
+--------------------------------------------------
+* AWS documentation (IAM, Organizations, VPC, S3, KMS, EC2 and Lambda guides), read in
+  December 2026. Test cases under tests/unit/iam restate the documented behaviour in their
+  own words and name the page. (c) Amazon Web Services.
+* Prowler, https://github.com/prowler-cloud/prowler, branch master as of 2026-12-23,
+  Apache-2.0: names of checks, output field names and command-line options, used to read its
+  results (analyzers/correlation.py, collectors/importers.py, collectors/prowler_runner.py).
+* Cloud Custodian, https://github.com/cloud-custodian/cloud-custodian, branch main as of
+  2026-12-23, Apache-2.0: layout of metadata.json and resource id fields
+  (collectors/importers.py).
+* Rhino Security Labs, "AWS IAM Privilege Escalation - Methods and Mitigation": public list of
+  permission combinations. The catalogue in attack_paths/escalation.py is an own
+  implementation; no text or code was copied.
+* CIS AWS Foundations Benchmark v3.0.0: only recommendation numbers are cited. CIS is a
+  trademark of the Center for Internet Security, which does not endorse this product.
+
+Synthetic data
+--------------
+collectors/fixtures and collectors/samples were written for this product. "Meridian Retail",
+its account ids and its addresses are fictional; the addresses come from the ranges reserved
+for documentation (RFC 5737). The sample scanner files imitate the output formats named above;
+they are not output of those programs.
+
+Dependencies
+------------
+Python and npm packages are installed from PyPI and npm under their own licences. uv.lock and
+frontend/package-lock.json list them with exact versions.

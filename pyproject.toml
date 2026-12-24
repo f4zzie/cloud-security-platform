@@ -1,0 +1,106 @@
+[project]
+name = "cloud-security-platform"
+version = "0.1.0"
+description = "Cloud security posture and attack path analysis from read-only configuration data"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn>=0.32",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.6",
+  "sqlalchemy>=2.0.36",
+  "alembic>=1.14",
+  "psycopg[binary]>=3.2",
+  "argon2-cffi>=23.1",
+  "python-multipart>=0.0.18",
+  "jinja2>=3.1.6",
+  "boto3>=1.35",
+  "pyyaml>=6.0.2",
+]
+
+[project.optional-dependencies]
+azure = [
+  "azure-identity>=1.19",
+  "azure-mgmt-compute>=33",
+  "azure-mgmt-network>=28",
+  "azure-mgmt-storage>=21",
+  "azure-mgmt-authorization>=4",
+]
+gcp = ["google-api-python-client>=2.150", "google-auth>=2.36"]
+
+[project.scripts]
+cspm = "backend.app.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6",
+  "httpx>=0.28",
+  "moto[ec2,elbv2,iam,s3,rds,awslambda,kms,secretsmanager,ssm,cloudtrail,guardduty,config,organizations,sts]>=5.0",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-pyyaml",
+  "bandit>=1.8",
+  "pip-audit>=2.7",
+  "playwright>=1.49",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["backend", "collectors", "analyzers", "attack_paths"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["frontend", "backend/migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "C4", "SIM", "RUF"]
+ignore = ["B008", "S101", "RUF001", "RUF002", "RUF012", "SIM108", "SIM905"]
+
+[tool.ruff.lint.pycodestyle]
+max-line-length = 140
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "E501"]
+"attack_paths/escalation.py" = ["E501"]
+"scripts/**" = ["S", "E501"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["backend", "collectors", "analyzers", "attack_paths"]
+plugins = ["pydantic.mypy"]
+disallow_untyped_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
+no_implicit_optional = true
+
+[[tool.mypy.overrides]]
+module = ["boto3.*", "botocore.*", "googleapiclient.*", "google.*", "google_auth_httplib2.*", "httplib2.*", "azure.*", "moto.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = [
+  "e2e: browser tests against a running server",
+  "postgres: needs CSPM_TEST_POSTGRES_URL",
+  "performance: bounded run-time checks",
+]
+filterwarnings = ["ignore::DeprecationWarning:moto.*", "ignore::DeprecationWarning:botocore.*"]
+
+[tool.coverage.run]
+branch = true
+source = ["backend", "collectors", "analyzers", "attack_paths"]
+omit = ["backend/migrations/*"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "frontend"]

@@ -1,0 +1,6 @@
+[
+ {
+  "RoleName": "ops-automation",
+  "Arn": "arn:aws:iam::222222222222:role/ops-automation"
+ }
+]

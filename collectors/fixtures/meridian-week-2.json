@@ -1,0 +1,3287 @@
+{
+ "schema_version": 1,
+ "provider": "aws",
+ "collected_at": "2026-12-14T06:00:00Z",
+ "source": "fixture",
+ "synthetic": true,
+ "description": "Fictional organisation 'Meridian Retail', one week later",
+ "regions": [
+  "us-east-1"
+ ],
+ "accounts": [
+  {
+   "id": "111111111111",
+   "name": "meridian-management",
+   "org_state": "management",
+   "org_id": "o-meridian01",
+   "scp_levels": [
+    {
+     "target": "root",
+     "policies": [
+      {
+       "name": "FullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    },
+    {
+     "target": "account",
+     "policies": [
+      {
+       "name": "FullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    }
+   ],
+   "rcp_levels": [
+    {
+     "target": "root",
+     "policies": [
+      {
+       "name": "RCPFullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    },
+    {
+     "target": "account",
+     "policies": [
+      {
+       "name": "RCPFullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "222222222222",
+   "name": "meridian-production",
+   "org_state": "member",
+   "org_id": "o-meridian01",
+   "scp_levels": [
+    {
+     "target": "root",
+     "policies": [
+      {
+       "name": "FullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    },
+    {
+     "target": "ou-workloads",
+     "policies": [
+      {
+       "name": "FullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      },
+      {
+       "name": "deny-user-policy-changes",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Deny",
+          "Action": [
+           "iam:AttachUserPolicy",
+           "iam:PutUserPolicy",
+           "cloudtrail:StopLogging",
+           "cloudtrail:DeleteTrail"
+          ],
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    },
+    {
+     "target": "account",
+     "policies": [
+      {
+       "name": "FullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    }
+   ],
+   "rcp_levels": [
+    {
+     "target": "root",
+     "policies": [
+      {
+       "name": "RCPFullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    },
+    {
+     "target": "account",
+     "policies": [
+      {
+       "name": "RCPFullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "333333333333",
+   "name": "meridian-development",
+   "org_state": "member",
+   "org_id": "o-meridian01",
+   "scp_levels": [
+    {
+     "target": "root",
+     "policies": [
+      {
+       "name": "FullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    },
+    {
+     "target": "ou-sandbox",
+     "policies": [
+      {
+       "name": "FullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    },
+    {
+     "target": "account",
+     "policies": [
+      {
+       "name": "FullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    }
+   ],
+   "rcp_levels": [
+    {
+     "target": "root",
+     "policies": [
+      {
+       "name": "RCPFullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    },
+    {
+     "target": "account",
+     "policies": [
+      {
+       "name": "RCPFullAWSAccess",
+       "document": {
+        "Version": "2012-10-17",
+        "Statement": [
+         {
+          "Effect": "Allow",
+          "Action": "*",
+          "Resource": "*"
+         }
+        ]
+       },
+       "arn": null
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "assets": [
+  {
+   "id": "arn:aws:iam::111111111111:root",
+   "type": "aws.account",
+   "account_id": "111111111111",
+   "region": "global",
+   "name": "meridian-management",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "root_mfa": true,
+    "root_access_keys": 0,
+    "password_policy": {
+     "minimum_length": 14,
+     "reuse_prevention": 24,
+     "require_symbols": true,
+     "require_numbers": true,
+     "require_uppercase": true,
+     "require_lowercase": true,
+     "max_age_days": null
+    },
+    "s3_public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    }
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::aws:policy/AdministratorAccess",
+   "type": "aws.iam.policy",
+   "account_id": "111111111111",
+   "region": "global",
+   "name": "AdministratorAccess",
+   "tags": {},
+   "config": {
+    "document": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Action": "*",
+       "Resource": "*"
+      }
+     ]
+    },
+    "versions": [
+     {
+      "id": "v1",
+      "is_default": true
+     }
+    ],
+    "aws_managed": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::111111111111:role/OrgAdministrators",
+   "type": "aws.iam.role",
+   "account_id": "111111111111",
+   "region": "global",
+   "name": "OrgAdministrators",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Federated": "arn:aws:iam::111111111111:saml-provider/MeridianSSO"
+       },
+       "Action": "sts:AssumeRoleWithSAML",
+       "Condition": {
+        "StringEquals": {
+         "SAML:aud": "https://signin.aws.amazon.com/saml"
+        }
+       }
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [],
+    "attached_policies": [
+     "arn:aws:iam::aws:policy/AdministratorAccess"
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::111111111111:role/BillingReader",
+   "type": "aws.iam.role",
+   "account_id": "111111111111",
+   "region": "global",
+   "name": "BillingReader",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": "arn:aws:iam::111111111111:root"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "billing",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "ce:Get*",
+         "Resource": "*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-org-logs",
+   "type": "aws.s3.bucket",
+   "account_id": "111111111111",
+   "region": "us-east-1",
+   "name": "meridian-org-logs",
+   "tags": {
+    "DataClassification": "internal"
+   },
+   "config": {
+    "policy": null,
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": {
+     "algorithm": "AES256",
+     "kms_key_arn": null
+    },
+    "versioning": "Enabled",
+    "logging": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:cloudtrail:us-east-1:111111111111:trail/org-trail",
+   "type": "aws.cloudtrail.trail",
+   "account_id": "111111111111",
+   "region": "us-east-1",
+   "name": "org-trail",
+   "tags": {},
+   "config": {
+    "logging": true,
+    "multi_region": true,
+    "log_file_validation": true,
+    "kms_key_arn": null,
+    "s3_bucket": "meridian-org-logs",
+    "organization_trail": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:guardduty:us-east-1:111111111111:detector/mgmt",
+   "type": "aws.guardduty.detector",
+   "account_id": "111111111111",
+   "region": "us-east-1",
+   "name": "mgmt",
+   "tags": {},
+   "config": {
+    "enabled": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:config:us-east-1:111111111111:recorder/default",
+   "type": "aws.config.recorder",
+   "account_id": "111111111111",
+   "region": "us-east-1",
+   "name": "default",
+   "tags": {},
+   "config": {
+    "recording": true,
+    "all_supported": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:111111111111:region-settings",
+   "type": "aws.ec2.region_settings",
+   "account_id": "111111111111",
+   "region": "us-east-1",
+   "name": "us-east-1",
+   "tags": {},
+   "config": {
+    "ebs_encryption_by_default": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:root",
+   "type": "aws.account",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "meridian-production",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "root_mfa": true,
+    "root_access_keys": 0,
+    "password_policy": {
+     "minimum_length": 14,
+     "reuse_prevention": 24,
+     "require_symbols": true,
+     "require_numbers": true,
+     "require_uppercase": true,
+     "require_lowercase": true,
+     "max_age_days": null
+    },
+    "s3_public_access_block": null
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:vpc/vpc-prod",
+   "type": "aws.ec2.vpc",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "vpc-prod",
+   "tags": {},
+   "config": {
+    "cidr": "10.20.0.0/16",
+    "is_default": false,
+    "flow_logs": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:internet-gateway/igw-prod",
+   "type": "aws.ec2.internet_gateway",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "igw-prod",
+   "tags": {},
+   "config": {
+    "vpc_ids": [
+     "vpc-prod"
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:subnet/subnet-prod-public",
+   "type": "aws.ec2.subnet",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "subnet-prod-public",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "cidr": "10.20.1.0/24",
+    "map_public_ip": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:subnet/subnet-prod-private",
+   "type": "aws.ec2.subnet",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "subnet-prod-private",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "cidr": "10.20.2.0/24",
+    "map_public_ip": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:route-table/rtb-prod-public",
+   "type": "aws.ec2.route_table",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "rtb-prod-public",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "main": false,
+    "subnet_ids": [
+     "subnet-prod-public",
+     "subnet-prod-batch"
+    ],
+    "routes": [
+     {
+      "destination": "10.20.0.0/16",
+      "target": "local",
+      "state": "active"
+     },
+     {
+      "destination": "0.0.0.0/0",
+      "target": "igw-prod",
+      "state": "active"
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:route-table/rtb-prod-main",
+   "type": "aws.ec2.route_table",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "rtb-prod-main",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "main": true,
+    "subnet_ids": [],
+    "routes": [
+     {
+      "destination": "10.20.0.0/16",
+      "target": "local",
+      "state": "active"
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:network-acl/acl-prod",
+   "type": "aws.ec2.network_acl",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "acl-prod",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "is_default": true,
+    "subnet_ids": [
+     "subnet-prod-public",
+     "subnet-prod-private"
+    ],
+    "entries": [
+     {
+      "rule": 100,
+      "egress": false,
+      "protocol": "-1",
+      "action": "allow",
+      "cidr": "0.0.0.0/0",
+      "ipv6_cidr": null,
+      "from_port": null,
+      "to_port": null
+     },
+     {
+      "rule": 100,
+      "egress": true,
+      "protocol": "-1",
+      "action": "allow",
+      "cidr": "0.0.0.0/0",
+      "ipv6_cidr": null,
+      "from_port": null,
+      "to_port": null
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:subnet/subnet-prod-batch",
+   "type": "aws.ec2.subnet",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "subnet-prod-batch",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "cidr": "10.20.3.0/24",
+    "map_public_ip": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:network-acl/acl-batch",
+   "type": "aws.ec2.network_acl",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "acl-batch",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "is_default": false,
+    "subnet_ids": [
+     "subnet-prod-batch"
+    ],
+    "entries": [
+     {
+      "rule": 100,
+      "egress": false,
+      "protocol": "-1",
+      "action": "allow",
+      "cidr": "10.20.0.0/16",
+      "ipv6_cidr": null,
+      "from_port": null,
+      "to_port": null
+     },
+     {
+      "rule": 110,
+      "egress": false,
+      "protocol": "-1",
+      "action": "allow",
+      "cidr": "203.0.113.0/24",
+      "ipv6_cidr": null,
+      "from_port": null,
+      "to_port": null
+     },
+     {
+      "rule": 100,
+      "egress": true,
+      "protocol": "-1",
+      "action": "allow",
+      "cidr": "0.0.0.0/0",
+      "ipv6_cidr": null,
+      "from_port": null,
+      "to_port": null
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:security-group/sg-web-lb",
+   "type": "aws.ec2.security_group",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "web-lb",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "ingress": [
+     {
+      "protocol": "tcp",
+      "from_port": 443,
+      "to_port": 443,
+      "cidrs": [
+       "0.0.0.0/0"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ],
+    "egress": [
+     {
+      "protocol": "-1",
+      "from_port": null,
+      "to_port": null,
+      "cidrs": [
+       "0.0.0.0/0"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:security-group/sg-web",
+   "type": "aws.ec2.security_group",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "web",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "ingress": [
+     {
+      "protocol": "tcp",
+      "from_port": 8080,
+      "to_port": 8080,
+      "cidrs": [],
+      "ipv6_cidrs": [],
+      "sg_refs": [
+       "sg-web-lb"
+      ],
+      "prefix_lists": []
+     }
+    ],
+    "egress": [
+     {
+      "protocol": "-1",
+      "from_port": null,
+      "to_port": null,
+      "cidrs": [
+       "0.0.0.0/0"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:security-group/sg-bastion",
+   "type": "aws.ec2.security_group",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "bastion",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "ingress": [
+     {
+      "protocol": "tcp",
+      "from_port": 22,
+      "to_port": 22,
+      "cidrs": [
+       "203.0.113.0/24"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ],
+    "egress": [
+     {
+      "protocol": "-1",
+      "from_port": null,
+      "to_port": null,
+      "cidrs": [
+       "0.0.0.0/0"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:security-group/sg-batch",
+   "type": "aws.ec2.security_group",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "batch",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "ingress": [
+     {
+      "protocol": "tcp",
+      "from_port": 22,
+      "to_port": 22,
+      "cidrs": [
+       "0.0.0.0/0"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ],
+    "egress": [
+     {
+      "protocol": "-1",
+      "from_port": null,
+      "to_port": null,
+      "cidrs": [
+       "0.0.0.0/0"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:security-group/sg-orders-db",
+   "type": "aws.ec2.security_group",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "orders-db",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-prod",
+    "ingress": [
+     {
+      "protocol": "tcp",
+      "from_port": 5432,
+      "to_port": 5432,
+      "cidrs": [],
+      "ipv6_cidrs": [],
+      "sg_refs": [
+       "sg-web"
+      ],
+      "prefix_lists": []
+     }
+    ],
+    "egress": [
+     {
+      "protocol": "-1",
+      "from_port": null,
+      "to_port": null,
+      "cidrs": [
+       "0.0.0.0/0"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:kms:us-east-1:222222222222:key/payroll",
+   "type": "aws.kms.key",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "payroll",
+   "tags": {},
+   "config": {
+    "policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Action": "kms:*",
+       "Resource": "*",
+       "Principal": {
+        "AWS": "arn:aws:iam::222222222222:role/KeyAdministrators"
+       }
+      },
+      {
+       "Effect": "Allow",
+       "Action": [
+        "kms:Decrypt",
+        "kms:GenerateDataKey"
+       ],
+       "Resource": "*",
+       "Principal": {
+        "AWS": "arn:aws:iam::222222222222:role/payroll-processor"
+       }
+      }
+     ]
+    },
+    "manager": "CUSTOMER",
+    "state": "Enabled",
+    "rotation_enabled": true,
+    "spec": "SYMMETRIC_DEFAULT"
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:kms:us-east-1:222222222222:key/orders",
+   "type": "aws.kms.key",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "orders",
+   "tags": {},
+   "config": {
+    "policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Action": "kms:*",
+       "Resource": "*",
+       "Principal": {
+        "AWS": "arn:aws:iam::222222222222:root"
+       }
+      }
+     ]
+    },
+    "manager": "CUSTOMER",
+    "state": "Enabled",
+    "rotation_enabled": false,
+    "spec": "SYMMETRIC_DEFAULT"
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-customer-records",
+   "type": "aws.s3.bucket",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "meridian-customer-records",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "restricted"
+   },
+   "config": {
+    "policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Deny",
+       "Action": "s3:*",
+       "Resource": [
+        "arn:aws:s3:::meridian-customer-records",
+        "arn:aws:s3:::meridian-customer-records/*"
+       ],
+       "Sid": "OnlyReleaseManager",
+       "Principal": "*",
+       "Condition": {
+        "ArnNotEquals": {
+         "aws:PrincipalArn": "arn:aws:iam::222222222222:role/release-manager"
+        },
+        "Bool": {
+         "aws:PrincipalIsAWSService": "false"
+        }
+       }
+      }
+     ]
+    },
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": {
+     "algorithm": "AES256",
+     "kms_key_arn": null
+    },
+    "versioning": "Enabled",
+    "logging": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-partner-exports",
+   "type": "aws.s3.bucket",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "meridian-partner-exports",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "confidential"
+   },
+   "config": {
+    "policy": null,
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": {
+     "algorithm": "AES256",
+     "kms_key_arn": null
+    },
+    "versioning": "Enabled",
+    "logging": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-legacy-exports",
+   "type": "aws.s3.bucket",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "meridian-legacy-exports",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "confidential"
+   },
+   "config": {
+    "policy": null,
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": {
+     "algorithm": "AES256",
+     "kms_key_arn": null
+    },
+    "versioning": "Disabled",
+    "logging": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-press-kit",
+   "type": "aws.s3.bucket",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "meridian-press-kit",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "public"
+   },
+   "config": {
+    "policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Action": "s3:GetObject",
+       "Resource": "arn:aws:s3:::meridian-press-kit/*",
+       "Sid": "PublicRead",
+       "Principal": "*"
+      }
+     ]
+    },
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": false,
+     "ignore_public_acls": false,
+     "block_public_policy": false,
+     "restrict_public_buckets": false
+    },
+    "encryption": {
+     "algorithm": "AES256",
+     "kms_key_arn": null
+    },
+    "versioning": "Enabled",
+    "logging": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-invoices",
+   "type": "aws.s3.bucket",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "meridian-invoices",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "internal"
+   },
+   "config": {
+    "policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Action": "s3:GetObject",
+       "Resource": "arn:aws:s3:::meridian-invoices/*",
+       "Sid": "OldPublicRead",
+       "Principal": "*"
+      }
+     ]
+    },
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": {
+     "algorithm": "AES256",
+     "kms_key_arn": null
+    },
+    "versioning": "Enabled",
+    "logging": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-finance-reports",
+   "type": "aws.s3.bucket",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "meridian-finance-reports",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "restricted"
+   },
+   "config": {
+    "policy": null,
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": {
+     "algorithm": "AES256",
+     "kms_key_arn": null
+    },
+    "versioning": "Enabled",
+    "logging": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-payroll",
+   "type": "aws.s3.bucket",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "meridian-payroll",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "restricted"
+   },
+   "config": {
+    "policy": null,
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": {
+     "algorithm": "aws:kms",
+     "kms_key_arn": "arn:aws:kms:us-east-1:222222222222:key/payroll"
+    },
+    "versioning": "Enabled",
+    "logging": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-build-cache",
+   "type": "aws.s3.bucket",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "meridian-build-cache",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "internal"
+   },
+   "config": {
+    "policy": null,
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": {
+     "algorithm": "AES256",
+     "kms_key_arn": null
+    },
+    "versioning": "Disabled",
+    "logging": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:secretsmanager:us-east-1:222222222222:secret:orders-db-master-AbCdEf",
+   "type": "aws.secretsmanager.secret",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "orders-db-master",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "policy": null,
+    "kms_key_arn": null,
+    "rotation_enabled": false,
+    "last_accessed_at": "2026-12-14T06:00:00+00:00"
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:secretsmanager:us-east-1:222222222222:secret:payment-gateway-AbCdEf",
+   "type": "aws.secretsmanager.secret",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "payment-gateway",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "restricted"
+   },
+   "config": {
+    "policy": null,
+    "kms_key_arn": null,
+    "rotation_enabled": true,
+    "last_accessed_at": "2026-12-14T06:00:00+00:00"
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ssm:us-east-1:222222222222:parameter/orders/feature-flags",
+   "type": "aws.ssm.parameter",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "orders/feature-flags",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "parameter_type": "String",
+    "kms_key_arn": null
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:rds:us-east-1:222222222222:db:orders",
+   "type": "aws.rds.instance",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "orders",
+   "tags": {
+    "Environment": "production",
+    "DataClassification": "restricted"
+   },
+   "config": {
+    "engine": "postgres",
+    "port": 5432,
+    "publicly_accessible": false,
+    "subnet_ids": [
+     "subnet-prod-private"
+    ],
+    "security_groups": [
+     "sg-orders-db"
+    ],
+    "encrypted": true,
+    "backup_retention_days": 3,
+    "deletion_protection": true,
+    "multi_az": true,
+    "auto_minor_version_upgrade": true,
+    "master_user_secret_arn": "arn:aws:secretsmanager:us-east-1:222222222222:secret:orders-db-master-AbCdEf"
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/web-app",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "web-app",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ec2.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [
+     "arn:aws:iam::222222222222:instance-profile/web-app"
+    ],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "app",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "secretsmanager:GetSecretValue",
+         "Resource": "arn:aws:secretsmanager:us-east-1:222222222222:secret:orders-db-master-AbCdEf"
+        },
+        {
+         "Effect": "Allow",
+         "Action": "s3:GetObject",
+         "Resource": "arn:aws:s3:::meridian-build-cache/*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/ops-automation",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "ops-automation",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ec2.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [
+     "arn:aws:iam::222222222222:instance-profile/ops-automation"
+    ],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "automation",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": [
+          "lambda:CreateFunction",
+          "lambda:InvokeFunction",
+          "lambda:GetFunction"
+         ],
+         "Resource": "*"
+        },
+        {
+         "Effect": "Allow",
+         "Action": "iam:PassRole",
+         "Resource": "arn:aws:iam::222222222222:role/*"
+        },
+        {
+         "Effect": "Allow",
+         "Action": "ec2:Describe*",
+         "Resource": "*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/deploy-admin",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "deploy-admin",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": [
+         "lambda.amazonaws.com"
+        ]
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [],
+    "attached_policies": [
+     "arn:aws:iam::aws:policy/AdministratorAccess"
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/batch-worker",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "batch-worker",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ec2.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [
+     "arn:aws:iam::222222222222:instance-profile/batch-worker"
+    ],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "batch",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": [
+          "s3:GetObject",
+          "s3:PutObject"
+         ],
+         "Resource": "arn:aws:s3:::meridian-finance-reports/*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:instance/i-web-1",
+   "type": "aws.ec2.instance",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "web-1",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "state": "running",
+    "instance_profile_arn": "arn:aws:iam::222222222222:instance-profile/web-app",
+    "imds": {
+     "http_tokens": "required",
+     "http_endpoint": "enabled",
+     "hop_limit": 1
+    },
+    "ssm_managed": true,
+    "network_interfaces": [
+     {
+      "id": "eni-web-1",
+      "subnet_id": "subnet-prod-private",
+      "private_ip": "10.20.2.11",
+      "public_ip": null,
+      "ipv6": null,
+      "security_groups": [
+       "sg-web"
+      ]
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:instance/i-web-2",
+   "type": "aws.ec2.instance",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "web-2",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "state": "running",
+    "instance_profile_arn": "arn:aws:iam::222222222222:instance-profile/web-app",
+    "imds": {
+     "http_tokens": "required",
+     "http_endpoint": "enabled",
+     "hop_limit": 1
+    },
+    "ssm_managed": true,
+    "network_interfaces": [
+     {
+      "id": "eni-web-2",
+      "subnet_id": "subnet-prod-private",
+      "private_ip": "10.20.2.12",
+      "public_ip": null,
+      "ipv6": null,
+      "security_groups": [
+       "sg-web"
+      ]
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:instance/i-bastion",
+   "type": "aws.ec2.instance",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "bastion",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "state": "running",
+    "instance_profile_arn": "arn:aws:iam::222222222222:instance-profile/ops-automation",
+    "imds": {
+     "http_tokens": "optional",
+     "http_endpoint": "enabled",
+     "hop_limit": 2
+    },
+    "ssm_managed": false,
+    "network_interfaces": [
+     {
+      "id": "eni-bastion",
+      "subnet_id": "subnet-prod-public",
+      "private_ip": "10.20.1.20",
+      "public_ip": "198.51.100.20",
+      "ipv6": null,
+      "security_groups": [
+       "sg-bastion"
+      ]
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:instance/i-batch-1",
+   "type": "aws.ec2.instance",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "batch-1",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "state": "running",
+    "instance_profile_arn": "arn:aws:iam::222222222222:instance-profile/batch-worker",
+    "imds": {
+     "http_tokens": "required",
+     "http_endpoint": "enabled",
+     "hop_limit": 1
+    },
+    "ssm_managed": false,
+    "network_interfaces": [
+     {
+      "id": "eni-batch-1",
+      "subnet_id": "subnet-prod-batch",
+      "private_ip": "10.20.3.30",
+      "public_ip": "198.51.100.30",
+      "ipv6": null,
+      "security_groups": [
+       "sg-batch"
+      ]
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:elasticloadbalancing:us-east-1:222222222222:loadbalancer/app/storefront/1",
+   "type": "aws.elbv2.load_balancer",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "storefront",
+   "tags": {},
+   "config": {
+    "scheme": "internet-facing",
+    "lb_type": "application",
+    "subnet_ids": [
+     "subnet-prod-public"
+    ],
+    "security_groups": [
+     "sg-web-lb"
+    ],
+    "listeners": [
+     {
+      "port": 443,
+      "protocol": "HTTPS",
+      "redirect_https": false,
+      "ssl_policy": "ELBSecurityPolicy-TLS13-1-2-2021-06"
+     }
+    ],
+    "targets": [
+     {
+      "type": "instance",
+      "id": "i-web-1",
+      "port": 8080
+     },
+     {
+      "type": "instance",
+      "id": "i-web-2",
+      "port": 8080
+     }
+    ],
+    "access_logs": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:volume/vol-web-1-root",
+   "type": "aws.ec2.volume",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "web-1-root",
+   "tags": {},
+   "config": {
+    "encrypted": true,
+    "attached": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:volume/vol-web-2-root",
+   "type": "aws.ec2.volume",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "web-2-root",
+   "tags": {},
+   "config": {
+    "encrypted": true,
+    "attached": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:volume/vol-bastion-root",
+   "type": "aws.ec2.volume",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "bastion-root",
+   "tags": {},
+   "config": {
+    "encrypted": false,
+    "attached": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/feedback-form",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "feedback-form",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "store",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": [
+          "s3:GetObject",
+          "s3:PutObject"
+         ],
+         "Resource": "arn:aws:s3:::meridian-partner-exports/*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:lambda:us-east-1:222222222222:function:feedback-form",
+   "type": "aws.lambda.function",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "feedback-form",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "role_arn": "arn:aws:iam::222222222222:role/feedback-form",
+    "policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Action": "lambda:InvokeFunctionUrl",
+       "Resource": "arn:aws:lambda:us-east-1:222222222222:function:feedback-form",
+       "Sid": "PublicUrl",
+       "Principal": "*",
+       "Condition": {
+        "StringEquals": {
+         "lambda:FunctionUrlAuthType": "NONE"
+        }
+       }
+      },
+      {
+       "Effect": "Allow",
+       "Action": "lambda:InvokeFunction",
+       "Resource": "arn:aws:lambda:us-east-1:222222222222:function:feedback-form",
+       "Sid": "PublicInvoke",
+       "Principal": "*",
+       "Condition": {
+        "Bool": {
+         "lambda:InvokedViaFunctionUrl": "true"
+        }
+       }
+      }
+     ]
+    },
+    "function_url": {
+     "auth_type": "NONE",
+     "cors_origins": [
+      "*"
+     ]
+    },
+    "env_names": [],
+    "runtime": "python3.13",
+    "vpc_id": null
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/invoice-export",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "invoice-export",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "read",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "s3:GetObject",
+         "Resource": "arn:aws:s3:::meridian-finance-reports/*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:lambda:us-east-1:222222222222:function:invoice-export",
+   "type": "aws.lambda.function",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "invoice-export",
+   "tags": {
+    "Environment": "production"
+   },
+   "config": {
+    "role_arn": "arn:aws:iam::222222222222:role/invoice-export",
+    "policy": null,
+    "function_url": null,
+    "env_names": [
+     "REPORT_BUCKET",
+     "SMTP_PASSWORD"
+    ],
+    "runtime": "python3.8",
+    "vpc_id": null
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:group/Support",
+   "type": "aws.iam.group",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "Support",
+   "tags": {},
+   "config": {
+    "inline_policies": [
+     {
+      "name": "self-service",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": [
+          "iam:AttachUserPolicy",
+          "iam:PutUserPolicy"
+         ],
+         "Resource": "arn:aws:iam::222222222222:user/*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:user/support-olga",
+   "type": "aws.iam.user",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "support-olga",
+   "tags": {},
+   "config": {
+    "groups": [
+     "arn:aws:iam::222222222222:group/Support"
+    ],
+    "boundary": null,
+    "access_keys": [
+     {
+      "id": "A1",
+      "status": "Active",
+      "created_at": "2026-10-20T00:00:00+00:00",
+      "last_used_at": "2026-12-05T00:00:00+00:00"
+     }
+    ],
+    "password_enabled": true,
+    "mfa_devices": 1,
+    "last_accessed": null,
+    "path": "/",
+    "inline_policies": [],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:user/helpdesk-tom",
+   "type": "aws.iam.user",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "helpdesk-tom",
+   "tags": {},
+   "config": {
+    "groups": [],
+    "boundary": null,
+    "access_keys": [],
+    "password_enabled": true,
+    "mfa_devices": 0,
+    "last_accessed": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "run-commands",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "ssm:SendCommand",
+         "Resource": "*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:user/contractor-raj",
+   "type": "aws.iam.user",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "contractor-raj",
+   "tags": {},
+   "config": {
+    "groups": [],
+    "boundary": null,
+    "access_keys": [
+     {
+      "id": "Z9",
+      "status": "Active",
+      "created_at": "2025-01-10T00:00:00+00:00",
+      "last_used_at": "2026-12-05T00:00:00+00:00"
+     }
+    ],
+    "password_enabled": false,
+    "mfa_devices": 0,
+    "last_accessed": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "functions",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": [
+          "lambda:UpdateFunctionCode",
+          "lambda:ListFunctions"
+         ],
+         "Resource": "arn:aws:lambda:us-east-1:222222222222:function:*"
+        }
+       ]
+      }
+     },
+     {
+      "name": "incident",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "sts:AssumeRole",
+         "Resource": "arn:aws:iam::222222222222:role/incident-debug"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/payroll-processor",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "payroll-processor",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "payroll",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "s3:*",
+         "Resource": [
+          "arn:aws:s3:::meridian-payroll",
+          "arn:aws:s3:::meridian-payroll/*"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/KeyAdministrators",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "KeyAdministrators",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": "arn:aws:iam::222222222222:root"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "kms",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "kms:*",
+         "Resource": "*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/reporting",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "reporting",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": "arn:aws:iam::222222222222:root"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "buckets",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "s3:GetObject",
+         "Resource": [
+          "arn:aws:s3:::meridian-payroll/*",
+          "arn:aws:s3:::meridian-customer-records/*"
+         ]
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:user/analyst-mia",
+   "type": "aws.iam.user",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "analyst-mia",
+   "tags": {},
+   "config": {
+    "groups": [],
+    "boundary": null,
+    "access_keys": [
+     {
+      "id": "A1",
+      "status": "Active",
+      "created_at": "2026-10-20T00:00:00+00:00",
+      "last_used_at": "2026-12-05T00:00:00+00:00"
+     }
+    ],
+    "password_enabled": false,
+    "mfa_devices": 0,
+    "last_accessed": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "assume",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "sts:AssumeRole",
+         "Resource": "arn:aws:iam::222222222222:role/reporting"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/release-manager",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "release-manager",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": "arn:aws:iam::333333333333:root"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "release",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "s3:*",
+         "Resource": [
+          "arn:aws:s3:::meridian-customer-records",
+          "arn:aws:s3:::meridian-customer-records/*"
+         ]
+        },
+        {
+         "Effect": "Allow",
+         "Action": "lambda:UpdateFunctionConfiguration",
+         "Resource": "arn:aws:lambda:us-east-1:222222222222:function:feedback-form"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/vendor-monitoring",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "vendor-monitoring",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": "arn:aws:iam::444444444444:root"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "monitor",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": [
+          "cloudwatch:Get*",
+          "ec2:Describe*"
+         ],
+         "Resource": "*"
+        },
+        {
+         "Effect": "Allow",
+         "Action": [
+          "s3:GetObject",
+          "s3:ListBucket"
+         ],
+         "Resource": "arn:aws:s3:::meridian-partner-*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/external-audit",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "external-audit",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": "arn:aws:iam::555555555555:root"
+       },
+       "Action": "sts:AssumeRole",
+       "Condition": {
+        "StringEquals": {
+         "sts:ExternalId": "mrd-7731"
+        }
+       }
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "audit",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "s3:GetObject",
+         "Resource": "arn:aws:s3:::meridian-finance-reports/*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:guardduty:us-east-1:222222222222:detector/prod",
+   "type": "aws.guardduty.detector",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "prod",
+   "tags": {},
+   "config": {
+    "enabled": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:config:us-east-1:222222222222:recorder/default",
+   "type": "aws.config.recorder",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "default",
+   "tags": {},
+   "config": {
+    "recording": true,
+    "all_supported": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:cloudtrail:us-east-1:222222222222:trail/prod-trail",
+   "type": "aws.cloudtrail.trail",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "prod-trail",
+   "tags": {},
+   "config": {
+    "logging": true,
+    "multi_region": true,
+    "log_file_validation": false,
+    "kms_key_arn": null,
+    "s3_bucket": "meridian-org-logs",
+    "organization_trail": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:222222222222:region-settings",
+   "type": "aws.ec2.region_settings",
+   "account_id": "222222222222",
+   "region": "us-east-1",
+   "name": "us-east-1",
+   "tags": {},
+   "config": {
+    "ebs_encryption_by_default": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:root",
+   "type": "aws.account",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "meridian-development",
+   "tags": {
+    "Environment": "development"
+   },
+   "config": {
+    "root_mfa": false,
+    "root_access_keys": 0,
+    "password_policy": null,
+    "s3_public_access_block": null
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:vpc/vpc-dev",
+   "type": "aws.ec2.vpc",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "vpc-dev",
+   "tags": {},
+   "config": {
+    "cidr": "10.30.0.0/16",
+    "is_default": false,
+    "flow_logs": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:internet-gateway/igw-dev",
+   "type": "aws.ec2.internet_gateway",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "igw-dev",
+   "tags": {},
+   "config": {
+    "vpc_ids": [
+     "vpc-dev"
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:subnet/subnet-dev-public",
+   "type": "aws.ec2.subnet",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "subnet-dev-public",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-dev",
+    "cidr": "10.30.1.0/24",
+    "map_public_ip": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:subnet/subnet-dev-private",
+   "type": "aws.ec2.subnet",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "subnet-dev-private",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-dev",
+    "cidr": "10.30.2.0/24",
+    "map_public_ip": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:route-table/rtb-dev-public",
+   "type": "aws.ec2.route_table",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "rtb-dev-public",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-dev",
+    "main": false,
+    "subnet_ids": [
+     "subnet-dev-public"
+    ],
+    "routes": [
+     {
+      "destination": "10.30.0.0/16",
+      "target": "local",
+      "state": "active"
+     },
+     {
+      "destination": "0.0.0.0/0",
+      "target": "igw-dev",
+      "state": "active"
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:route-table/rtb-dev-main",
+   "type": "aws.ec2.route_table",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "rtb-dev-main",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-dev",
+    "main": true,
+    "subnet_ids": [],
+    "routes": [
+     {
+      "destination": "10.30.0.0/16",
+      "target": "local",
+      "state": "active"
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:network-acl/acl-dev",
+   "type": "aws.ec2.network_acl",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "acl-dev",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-dev",
+    "is_default": true,
+    "subnet_ids": [
+     "subnet-dev-public",
+     "subnet-dev-private"
+    ],
+    "entries": [
+     {
+      "rule": 100,
+      "egress": false,
+      "protocol": "-1",
+      "action": "allow",
+      "cidr": "0.0.0.0/0",
+      "ipv6_cidr": null,
+      "from_port": null,
+      "to_port": null
+     },
+     {
+      "rule": 100,
+      "egress": true,
+      "protocol": "-1",
+      "action": "allow",
+      "cidr": "0.0.0.0/0",
+      "ipv6_cidr": null,
+      "from_port": null,
+      "to_port": null
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:security-group/sg-lab",
+   "type": "aws.ec2.security_group",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "lab",
+   "tags": {},
+   "config": {
+    "vpc_id": "vpc-dev",
+    "ingress": [
+     {
+      "protocol": "tcp",
+      "from_port": 22,
+      "to_port": 22,
+      "cidrs": [
+       "10.30.0.0/16"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     },
+     {
+      "protocol": "tcp",
+      "from_port": 3389,
+      "to_port": 3389,
+      "cidrs": [
+       "0.0.0.0/0"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ],
+    "egress": [
+     {
+      "protocol": "-1",
+      "from_port": null,
+      "to_port": null,
+      "cidrs": [
+       "0.0.0.0/0"
+      ],
+      "ipv6_cidrs": [],
+      "sg_refs": [],
+      "prefix_lists": []
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:oidc-provider/token.actions.githubusercontent.com",
+   "type": "aws.iam.oidc_provider",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "token.actions.githubusercontent.com",
+   "tags": {},
+   "config": {
+    "url": "token.actions.githubusercontent.com",
+    "client_ids": [
+     "sts.amazonaws.com"
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:role/ci-deploy",
+   "type": "aws.iam.role",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "ci-deploy",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Federated": "arn:aws:iam::333333333333:oidc-provider/token.actions.githubusercontent.com"
+       },
+       "Action": "sts:AssumeRoleWithWebIdentity",
+       "Condition": {
+        "StringEquals": {
+         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+        }
+       }
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "release",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "sts:AssumeRole",
+         "Resource": "arn:aws:iam::222222222222:role/release-manager"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:role/ci-docs",
+   "type": "aws.iam.role",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "ci-docs",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Federated": "arn:aws:iam::333333333333:oidc-provider/token.actions.githubusercontent.com"
+       },
+       "Action": "sts:AssumeRoleWithWebIdentity",
+       "Condition": {
+        "StringEquals": {
+         "token.actions.githubusercontent.com:aud": "sts.amazonaws.com"
+        },
+        "StringLike": {
+         "token.actions.githubusercontent.com:sub": "repo:meridian-retail/*"
+        }
+       }
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "publish",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "s3:PutObject",
+         "Resource": "arn:aws:s3:::meridian-dev-docs/*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:policy/DeveloperAccess",
+   "type": "aws.iam.policy",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "DeveloperAccess",
+   "tags": {},
+   "config": {
+    "document": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Action": [
+        "ec2:Describe*",
+        "s3:List*",
+        "logs:*"
+       ],
+       "Resource": "*"
+      },
+      {
+       "Effect": "Allow",
+       "Action": "iam:CreatePolicyVersion",
+       "Resource": "arn:aws:iam::333333333333:policy/DeveloperAccess"
+      }
+     ]
+    },
+    "versions": [
+     {
+      "id": "v1",
+      "is_default": false
+     },
+     {
+      "id": "v2",
+      "is_default": false
+     },
+     {
+      "id": "v3",
+      "is_default": true
+     }
+    ],
+    "aws_managed": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:group/Developers",
+   "type": "aws.iam.group",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "Developers",
+   "tags": {},
+   "config": {
+    "inline_policies": [],
+    "attached_policies": [
+     "arn:aws:iam::333333333333:policy/DeveloperAccess"
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:user/dev-anna",
+   "type": "aws.iam.user",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "dev-anna",
+   "tags": {},
+   "config": {
+    "groups": [
+     "arn:aws:iam::333333333333:group/Developers"
+    ],
+    "boundary": null,
+    "access_keys": [
+     {
+      "id": "Z9",
+      "status": "Active",
+      "created_at": "2025-01-10T00:00:00+00:00",
+      "last_used_at": "2026-12-05T00:00:00+00:00"
+     }
+    ],
+    "password_enabled": true,
+    "mfa_devices": 1,
+    "last_accessed": null,
+    "path": "/",
+    "inline_policies": [],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:policy/DeveloperBoundary",
+   "type": "aws.iam.policy",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "DeveloperBoundary",
+   "tags": {},
+   "config": {
+    "document": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Action": [
+        "s3:*",
+        "ec2:*",
+        "logs:*",
+        "iam:Get*",
+        "iam:PutUserPolicy"
+       ],
+       "Resource": "*"
+      }
+     ]
+    },
+    "versions": [
+     {
+      "id": "v1",
+      "is_default": true
+     }
+    ],
+    "aws_managed": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:user/dev-ben",
+   "type": "aws.iam.user",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "dev-ben",
+   "tags": {},
+   "config": {
+    "groups": [],
+    "boundary": "arn:aws:iam::333333333333:policy/DeveloperBoundary",
+    "access_keys": [
+     {
+      "id": "A1",
+      "status": "Active",
+      "created_at": "2026-10-20T00:00:00+00:00",
+      "last_used_at": "2026-12-05T00:00:00+00:00"
+     }
+    ],
+    "password_enabled": false,
+    "mfa_devices": 0,
+    "last_accessed": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "iam",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "iam:*",
+         "Resource": "*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:user/build-agent",
+   "type": "aws.iam.user",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "build-agent",
+   "tags": {},
+   "config": {
+    "groups": [],
+    "boundary": null,
+    "access_keys": [],
+    "password_enabled": false,
+    "mfa_devices": 0,
+    "last_accessed": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "build",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "ecr:*",
+         "Resource": "*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::333333333333:role/lab",
+   "type": "aws.iam.role",
+   "account_id": "333333333333",
+   "region": "global",
+   "name": "lab",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ec2.amazonaws.com"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [
+     "arn:aws:iam::333333333333:instance-profile/lab"
+    ],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [
+     {
+      "name": "lab",
+      "document": {
+       "Version": "2012-10-17",
+       "Statement": [
+        {
+         "Effect": "Allow",
+         "Action": "s3:*",
+         "Resource": "arn:aws:s3:::meridian-dev-*"
+        }
+       ]
+      }
+     }
+    ],
+    "attached_policies": []
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:instance/i-lab-1",
+   "type": "aws.ec2.instance",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "lab-1",
+   "tags": {},
+   "config": {
+    "state": "running",
+    "instance_profile_arn": "arn:aws:iam::333333333333:instance-profile/lab",
+    "imds": {
+     "http_tokens": "optional",
+     "http_endpoint": "disabled",
+     "hop_limit": 1
+    },
+    "ssm_managed": false,
+    "network_interfaces": [
+     {
+      "id": "eni-lab-1",
+      "subnet_id": "subnet-dev-public",
+      "private_ip": "10.30.1.40",
+      "public_ip": "198.51.100.40",
+      "ipv6": null,
+      "security_groups": [
+       "sg-lab"
+      ]
+     }
+    ]
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-dev-docs",
+   "type": "aws.s3.bucket",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "meridian-dev-docs",
+   "tags": {
+    "DataClassification": "internal"
+   },
+   "config": {
+    "policy": null,
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": {
+     "algorithm": "AES256",
+     "kms_key_arn": null
+    },
+    "versioning": "Disabled",
+    "logging": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:s3:::meridian-dev-test-data",
+   "type": "aws.s3.bucket",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "meridian-dev-test-data",
+   "tags": {
+    "DataClassification": "confidential"
+   },
+   "config": {
+    "policy": null,
+    "acl_grants": [],
+    "object_ownership": "BucketOwnerEnforced",
+    "public_access_block": {
+     "block_public_acls": true,
+     "ignore_public_acls": true,
+     "block_public_policy": true,
+     "restrict_public_buckets": true
+    },
+    "encryption": null,
+    "versioning": "Enabled",
+    "logging": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:volume/vol-lab-1",
+   "type": "aws.ec2.volume",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "lab-1-root",
+   "tags": {},
+   "config": {
+    "encrypted": false,
+    "attached": true
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:ec2:us-east-1:333333333333:region-settings",
+   "type": "aws.ec2.region_settings",
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "name": "us-east-1",
+   "tags": {},
+   "config": {
+    "ebs_encryption_by_default": false
+   },
+   "unknown": {}
+  },
+  {
+   "id": "arn:aws:iam::222222222222:role/incident-debug",
+   "type": "aws.iam.role",
+   "account_id": "222222222222",
+   "region": "global",
+   "name": "incident-debug",
+   "tags": {},
+   "config": {
+    "trust_policy": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": "arn:aws:iam::222222222222:root"
+       },
+       "Action": "sts:AssumeRole"
+      }
+     ]
+    },
+    "boundary": null,
+    "service_linked": false,
+    "instance_profiles": [],
+    "last_accessed": null,
+    "last_used_at": null,
+    "path": "/",
+    "inline_policies": [],
+    "attached_policies": [
+     "arn:aws:iam::aws:policy/AdministratorAccess"
+    ]
+   },
+   "unknown": {}
+  }
+ ],
+ "gaps": [
+  {
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "service": "rds",
+   "operation": "DescribeDBInstances",
+   "code": "AccessDenied",
+   "message": "not authorized to perform rds:DescribeDBInstances",
+   "asset_types": [
+    "aws.rds.instance"
+   ],
+   "asset_id": null,
+   "field": null
+  },
+  {
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "service": "guardduty",
+   "operation": "ListDetectors",
+   "code": "AccessDenied",
+   "message": "not authorized to perform guardduty:ListDetectors",
+   "asset_types": [
+    "aws.guardduty.detector"
+   ],
+   "asset_id": null,
+   "field": null
+  },
+  {
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "service": "cloudtrail",
+   "operation": "DescribeTrails",
+   "code": "AccessDenied",
+   "message": "not authorized to perform cloudtrail:DescribeTrails",
+   "asset_types": [
+    "aws.cloudtrail.trail"
+   ],
+   "asset_id": null,
+   "field": null
+  },
+  {
+   "account_id": "333333333333",
+   "region": "us-east-1",
+   "service": "config",
+   "operation": "DescribeConfigurationRecorders",
+   "code": "AccessDenied",
+   "message": "not authorized to perform config:DescribeConfigurationRecorders",
+   "asset_types": [
+    "aws.config.recorder"
+   ],
+   "asset_id": null,
+   "field": null
+  }
+ ]
+}
