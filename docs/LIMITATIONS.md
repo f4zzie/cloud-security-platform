@@ -29,6 +29,10 @@ because a path that needs one of those permissions is missing from the results.
 | Software | Flaws in a reachable service are unknown. Such steps are always theoretical |
 | Secrets | Contents are never read. Only a master password that RDS manages itself is linked to its database |
 
+The session of a scanner role is renewed during a long scan. If that fails, or if the credentials cannot be renewed (static session keys, a revoked
+session), the scan ends as a partial one: what was not read is listed as a coverage gap with the code `SessionLost`, the related checks are unknown,
+and nothing more is sent. Such a scan is not continued later; start a new one.
+
 A missing path is therefore not proof of safety, above all in a scan with coverage gaps. Results describe the moment of the scan.
 
 ## Path search
