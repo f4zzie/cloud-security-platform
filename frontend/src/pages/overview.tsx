@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import type { Overview } from "../api";
 import { Bars, SeverityBar, Trend } from "../components/charts";
-import { AssetTable, PathTable } from "../components/lists";
+import { AssetTable, PathTable, SearchLimits } from "../components/lists";
 import { Empty, PageTitle, Panel, Query, SeverityTag } from "../components/ui";
 import { useScanApi } from "../hooks";
 import { assetType, dateTime, number, plural, sentence } from "../lib/format";
@@ -27,6 +27,7 @@ function Content({ data }: { data: Overview }) {
       <PageTitle title="Overview">
         {scan.accounts.map((a) => a.name || a.id).join(", ")}. Configuration of {dateTime(scan.collected_at)}. {data.disclaimer}
       </PageTitle>
+      <SearchLimits search={s.search} />
       <div className="grid">
         <div className="w4 stack tight">
         <Panel title="Total path risk" note="Sum of the worst path between each start and target">

@@ -1,11 +1,22 @@
 # Architecture
 
-```
-collectors  ->  snapshot  ->  IAM evaluator, network model, checks  ->  graph  ->  path search  ->  risk
- AWS, Azure,    immutable                                                                            |
- GCP, file      + gaps         Prowler and Custodian results  ->  correlation  -----------------------+
-                                                                                                      v
-                                        backend: store, API, reports, remediation  <-  choke points, what-if
+```mermaid
+flowchart LR
+  aws[AWS, Azure, Google Cloud] -- "read only" --> collectors
+  file[Snapshot file] --> collectors
+  collectors --> snapshot[("Snapshot<br>and coverage gaps")]
+  snapshot --> iam[IAM evaluation]
+  snapshot --> network[Network model]
+  snapshot --> checks[Checks]
+  iam --> graph[Graph]
+  network --> graph
+  graph --> search[Path search] --> risk[Risk]
+  checks --> risk
+  scanners[Prowler, Custodian results] --> correlation --> risk
+  risk --> fixes[Choke points, what-if]
+  risk --> store[("Database")]
+  fixes --> store
+  store --> api[API] --> ui[Web interface, reports]
 ```
 
 | Directory | Contents | Depends on |
@@ -19,12 +30,40 @@ collectors  ->  snapshot  ->  IAM evaluator, network model, checks  ->  graph  -
 
 The engine knows neither database nor HTTP. `attack_paths.analysis.analyze(snapshot)` can be called alone.
 
+One escalation path, as the graph stores it:
+
+```mermaid
+flowchart LR
+  user([User]) -- "CAN_ESCALATE_TO: update a stack<br>conditional or validated" --> role([Role of the stack])
+  role -- "HAS_ADMIN<br>validated" --> admin{{Administrator of the account}}
+```
+
 ## Snapshot
 
 A collector returns accounts, assets (type, configuration, tags) and **coverage gaps**. A read that fails
 becomes a gap with service, operation and error code; a field that could not be read is listed in the asset's
 `unknown` map. Later stages must treat both as "not known". The stored snapshot never changes. Repeated analysis
 (after an override or an import) replaces results, not the snapshot.
+
+### Long scans
+
+```mermaid
+sequenceDiagram
+  participant S as Scan
+  participant T as AWS STS
+  participant A as AWS APIs
+  S->>T: AssumeRole (one hour, only the configured role)
+  S->>A: reads
+  Note over S: 15 minutes before the end
+  S->>T: AssumeRole again
+  alt renewed
+    S->>A: further reads
+  else refused until the end, or AWS answers "expired"
+    Note over S: session lost, nothing more is sent,<br>every remaining read becomes a coverage gap
+  end
+```
+
+Throttled and failed reads are repeated up to four times with growing pauses, a refused one is not. Credentials exist in memory only.
 
 ## IAM evaluation
 
@@ -70,6 +109,10 @@ Every edge stores evidence, permissions, prerequisites, the fixes that remove it
 
 A step that a guardrail stops (control policy, boundary, network ACL, explicit deny, KMS, public access block,
 IMDSv2) is stored as a *blocked step* with the reason, and is not an edge.
+
+Some techniques need something that no snapshot shows (an installed agent, a build that starts). They carry an assumption and are always conditional.
+Stacks and build projects were not read by the first version. `Account.listed_types` says whether they were; if not, the step is conditional. Techniques that are not evaluated
+are listed in `attack_paths/escalation.py` (`NOT_COVERED`) and shown with every result.
 
 ## Path search
 

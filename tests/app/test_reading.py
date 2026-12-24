@@ -11,6 +11,7 @@ import pytest
 
 from analyzers.model import Snapshot
 from attack_paths.analysis import analyze
+from backend.app.services import reports
 from collectors.fixture import parse_upload
 from tests.app.conftest import Site
 
@@ -169,6 +170,22 @@ def test_html_report(demo: Site, scan: str) -> None:
     assert "script" not in response.headers["Content-Security-Policy"]
     assert "Synthetic data" in response.text and "Coverage gaps" in response.text
     assert "<script" not in response.text and "exploited" not in response.text.lower()
+
+
+def test_html_report_says_that_the_search_stopped(
+    demo: Site, scan: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = reports.build
+
+    def cut(db: Any, row: Any) -> dict[str, Any]:
+        report = original(db, row)
+        search = {"complete": False, "limits_hit": ["arrivals_per_node"], "truncated_pairs": 2}
+        summary = {**report["scan"]["summary"], "search": search}
+        return {**report, "scan": {**report["scan"], "summary": summary}}
+
+    monkeypatch.setattr(reports, "build", cut)
+    text = demo.viewer.request("GET", f"{scan}/report").text
+    assert "More paths may exist than are listed" in text and "in more ways than are followed; pairs" in text
 
 
 def test_json_report(demo: Site, scan: str) -> None:

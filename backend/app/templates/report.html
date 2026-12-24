@@ -36,7 +36,7 @@ ol.steps > li { margin-bottom: .6rem; } ul { margin: .2rem 0; padding-left: 1.2r
 <tr><th>Coverage gaps</th><td>{{ s.gaps }}{% if s.gaps %}: parts of the configuration could not be read, see the end of this report{% endif %}</td></tr>
 </table>
 {% if not s.search.complete %}
-<p class="note">The path search reached its limits ({{ s.search.limits_hit | join(", ") }}{% if s.search.truncated_pairs %}; {{ s.search.truncated_pairs }} start and target pairs have more routes than are listed{% endif %}). More paths may exist.</p>
+<p class="note">More paths may exist than are listed: {% for name in s.search.limits_hit %}{{ limits.get(name, name) }}{{ "; " if not loop.last or s.search.truncated_pairs }}{% endfor %}{% if s.search.truncated_pairs %}pairs of start and target with more routes: {{ s.search.truncated_pairs }}{% endif %}.</p>
 {% endif %}
 
 <h2>Fixes that remove the most path risk</h2>

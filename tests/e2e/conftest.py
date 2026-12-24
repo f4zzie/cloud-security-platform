@@ -2,6 +2,7 @@
 
 CSPM_TEST_BROWSER   path of a Chromium executable (default: the one Playwright installed)
 CSPM_SCREENSHOTS    directory for screenshots (default: none are kept)
+CSPM_TRACES         directory for Playwright traces of failed tests (default: none are kept)
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import time
 import urllib.request
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from playwright.sync_api import Browser, Page, sync_playwright
@@ -21,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PORT = 8102
 URL = f"http://127.0.0.1:{PORT}"
 PASSWORD = "correct-horse-battery"
+FAILED = pytest.StashKey[bool]()
 
 
 @pytest.fixture(scope="session")
@@ -34,6 +37,7 @@ def server(tmp_path_factory: pytest.TempPathFactory) -> Iterator[str]:
         "CSPM_DATABASE_URL": f"sqlite:///{folder}/e2e.db",
         "CSPM_PORT": str(PORT),
         "CSPM_LOGIN_MAX_FAILURES": "50",
+        "CSPM_LIVE_SCANS": "true",  # the pages are tested; no account is configured
     }
 
     def cspm(*args: str, text: str = "") -> None:
@@ -76,13 +80,24 @@ def browser() -> Iterator[Browser]:
         instance.close()
 
 
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[None]) -> Iterator[None]:
+    report: Any = yield
+    if report.failed:
+        item.stash[FAILED] = True
+    return report
+
+
 @pytest.fixture
-def page(server: str, browser: Browser) -> Iterator[Page]:
+def page(server: str, browser: Browser, request: pytest.FixtureRequest) -> Iterator[Page]:
     """A new browser profile. Script errors and blocked content fail the test."""
     context = browser.new_context(
         viewport={"width": 1440, "height": 900}, base_url=server, accept_downloads=True
     )
     context.set_default_timeout(20_000)
+    traces = os.environ.get("CSPM_TRACES")
+    if traces:
+        context.tracing.start(screenshots=True, snapshots=True)
     tab = context.new_page()
     problems: list[str] = []
     tab.on("pageerror", lambda error: problems.append(str(error)))
@@ -94,6 +109,9 @@ def page(server: str, browser: Browser) -> Iterator[Page]:
         ),
     )
     yield tab
+    if traces:
+        failed = request.node.stash.get(FAILED, False)
+        context.tracing.stop(path=Path(traces) / f"{request.node.name}.zip" if failed else None)
     context.close()
     assert problems == []
 

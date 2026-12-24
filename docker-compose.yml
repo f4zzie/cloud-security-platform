@@ -2,7 +2,7 @@ name: cloud-security-platform
 
 services:
   db:
-    image: postgres:18
+    image: postgres:18@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
     container_name: cloud-security-platform-db
     environment:
       POSTGRES_USER: cspm
@@ -15,11 +15,15 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 200
     restart: unless-stopped
 
   app:
     build: .
-    image: cloud-security-platform:local
+    image: cloud-security-platform:0.2.0a1
     container_name: cloud-security-platform-app
     depends_on:
       db: { condition: service_healthy }
@@ -29,12 +33,15 @@ services:
       CSPM_DATABASE_URL: postgresql+psycopg://cspm:${POSTGRES_PASSWORD}@db:5432/cspm
       CSPM_ALLOWED_HOSTS: '${CSPM_ALLOWED_HOSTS:-["127.0.0.1","localhost"]}'
       CSPM_TRUSTED_PROXIES: '${CSPM_TRUSTED_PROXIES:-[]}'
-      CSPM_LIVE_SCANS: ${CSPM_LIVE_SCANS:-true}
+      CSPM_LIVE_SCANS: ${CSPM_LIVE_SCANS:-false} # needs cloud credentials, which the container does not have
     ports: ["127.0.0.1:8102:8102"]
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 200
     restart: unless-stopped
 
 volumes:
