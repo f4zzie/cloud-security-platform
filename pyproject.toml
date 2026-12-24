@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = "Apache-2.0"
 dependencies = [
-  "fastapi>=0.115",
+  "fastapi>=0.121",
   "uvicorn>=0.32",
   "pydantic>=2.9",
   "pydantic-settings>=2.6",
