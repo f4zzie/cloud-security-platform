@@ -19,6 +19,7 @@ from backend.app.services.cache import AnalysisCache
 from backend.app.services.scans import ScanRunner
 
 COOKIE = "cspm_session"
+DEVICE_COOKIE = "cspm_device"
 CSRF_HEADER = "X-CSRF-Token"
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 

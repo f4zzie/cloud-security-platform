@@ -46,3 +46,24 @@ Not included: single sign-on, a second factor, access per account, and encryptio
 ## Checks
 
 `make audit` runs bandit, pip-audit and npm audit. Results are in [TEST_REPORT](TEST_REPORT.md).
+
+## Login limits
+
+Every attempt is counted in one atomic database statement **before** the password is checked, so parallel requests
+cannot pass a limit together. A refused attempt is not checked, gets status 429 with `Retry-After`, and does not
+prolong the wait. Known and unknown names get the same answers.
+
+| Counted per | Free attempts | Longest wait |
+|---|---|---|
+| Name and address | 5 | 15 minutes |
+| Address, all names | 25 | 5 minutes |
+| Name, all addresses | 50 | 1 minute |
+| Browser that signed in before | 5 | 15 minutes |
+
+The first wait is 30 seconds and doubles with each further failure. A signed cookie marks a browser after a successful
+login. It only selects its own counter, so strangers cannot lock out somebody who uses a known browser. It ends after
+90 days or with a new password.
+
+What remains: during a distributed attack on one name, its owner may have to wait up to a minute in a *new* browser.
+Users who share the address of an attacker wait as well, if their browser is new. `cspm unlock NAME` on the host ends the
+waits of a name. IPv6 addresses count per /64 network.

@@ -5,12 +5,14 @@ from __future__ import annotations
 import hashlib
 import hmac
 import secrets
+import time
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
 
 ROLES = ("viewer", "analyst", "admin")
 MIN_PASSWORD_LENGTH = 12
+DEVICE_DAYS = 90
 MAX_PASSWORD_LENGTH = 256
 
 _hasher = PasswordHasher()
@@ -57,6 +59,27 @@ def token_hash(secret: str, token: str) -> str:
 def csrf_token(secret: str, token: str) -> str:
     """Bound to the session, so it needs no storage and changes at every login."""
     return _mac(secret, "csrf", token)
+
+
+def _device_mac(secret: str, owner: str, body: str) -> str:
+    return hmac.new(secret.encode(), f"device|{owner}|{body}".encode(), hashlib.sha256).hexdigest()
+
+
+def new_device(secret: str, user_id: object, password_hash: str) -> str:
+    """Marks a browser that signed in. It grants nothing except its own login limit, and ends with the password."""
+    body = f"{int(time.time())}.{secrets.token_urlsafe(12)}"
+    return f"{body}.{_device_mac(secret, f'{user_id}|{password_hash}', body)}"
+
+
+def known_device(secret: str, cookie: str | None, user_id: object, password_hash: str) -> str | None:
+    """The identifier inside a genuine, recent device cookie of this very user."""
+    issued, _, rest = (cookie or "")[:200].partition(".")
+    nonce, _, mac = rest.partition(".")
+    if not (issued.isascii() and issued.isdigit() and nonce):
+        return None
+    if not same(mac, _device_mac(secret, f"{user_id}|{password_hash}", f"{issued}.{nonce}")):
+        return None
+    return nonce if time.time() - int(issued) < DEVICE_DAYS * 86400 else None
 
 
 def same(left: str, right: str) -> bool:
