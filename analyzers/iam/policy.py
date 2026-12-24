@@ -80,6 +80,23 @@ class Policy:
     statements: tuple[Statement, ...]
     arn: str | None = None
     variables: bool = True  # Version 2012-10-17 is required for policy variables
+    _naming: dict[str, tuple[Statement, ...]] = field(
+        default_factory=dict, init=False, repr=False, compare=False
+    )
+
+    # Finished matches of the evaluator, see evaluator._certain_match
+    certain: dict[tuple[str, int, str], Any] = field(
+        default_factory=dict, init=False, repr=False, compare=False
+    )
+
+    def naming(self, action: str) -> tuple[Statement, ...]:
+        """The statements whose Action or NotAction element covers the action; remembered, because an
+        analysis asks the same policy about few actions but very many resources."""
+        found = self._naming.get(action)
+        if found is None:
+            found = tuple(s for s in self.statements if names_action(s, action))
+            self._naming[action] = found
+        return found
 
 
 def _statement(index: int, raw: Any) -> Statement:

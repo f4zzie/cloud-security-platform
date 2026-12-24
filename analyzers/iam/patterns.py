@@ -57,7 +57,7 @@ def _resource_regex(pattern: str) -> re.Pattern[str]:
 
 
 def resource_match(pattern: str, arn: str) -> bool:
-    return _resource_regex(pattern).fullmatch(arn) is not None
+    return pattern == "*" or _resource_regex(pattern).fullmatch(arn) is not None
 
 
 def action_match(pattern: str, action: str) -> bool:
@@ -72,6 +72,7 @@ def arn_like(pattern: str, arn: str) -> bool:
     return all(glob_match(p, v) for p, v in zip(left, right, strict=True))
 
 
+@lru_cache(maxsize=50_000)
 def patterns_intersect(a: str, b: str) -> bool:
     """True when some string matches both glob patterns."""
 

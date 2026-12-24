@@ -17,6 +17,7 @@ from analyzers.iam.context import Context
 from analyzers.iam.evaluator import (
     Decision,
     Layer,
+    OrgLevels,
     Outcome,
     PolicySet,
     Principal,
@@ -85,6 +86,8 @@ class Authorizer:
         self.now = index.snapshot.collected_at
         self._policies: dict[tuple[str, str], Policy | None] = {}
         self._principals: dict[str, Principal] = {}
+        self._levels: dict[tuple[str, str], OrgLevels] = {}
+        self._contexts: dict[tuple[str, str | None], Context] = {}
 
     # -- policies ---------------------------------------------------------------
 
@@ -144,10 +147,13 @@ class Authorizer:
         levels: list[PolicyLevel] | None = getattr(account, kind)
         if levels is None:
             return None
-        return [
-            [self._parse(f"{kind}:{level.target}", p.name, p.document, p.arn) for p in level.policies]
-            for level in levels
-        ]
+        key = (account.id, kind)
+        if key not in self._levels:
+            self._levels[key] = OrgLevels(
+                [self._parse(f"{kind}:{level.target}", p.name, p.document, p.arn) for p in level.policies]
+                for level in levels
+            )
+        return self._levels[key]
 
     # -- principals -------------------------------------------------------------
 
@@ -233,6 +239,14 @@ class Authorizer:
     # -- requests ---------------------------------------------------------------
 
     def _resource_context(self, resource: str, asset: Asset | None) -> Context:
+        key = (resource, asset.id if asset else None)
+        if key not in self._contexts:
+            if len(self._contexts) >= 100_000:
+                self._contexts.clear()
+            self._contexts[key] = self._build_resource_context(resource, asset)
+        return self._contexts[key]
+
+    def _build_resource_context(self, resource: str, asset: Asset | None) -> Context:
         values: dict[str, Any] = {}
         prefixes: list[str] = []
         parts = resource.split(":", 5)
@@ -274,6 +288,7 @@ class Authorizer:
         owner = asset.account_id if asset else account_id or principal.account_id
         if asset is not None and policy is None:
             policy, unknown = self.resource_policy(asset)
+        about = self._resource_context(resource, asset)
         return evaluate(
             Request(
                 principal=principal,
@@ -283,7 +298,7 @@ class Authorizer:
                 resource_policy=policy,
                 resource_policy_unknown=unknown,
                 rcp_levels=self.org_levels(self.index.accounts.get(owner or ""), "rcp_levels"),
-                context=self._resource_context(resource, asset).merged(Context(context or {})),
+                context=about.merged(Context(context)) if context else about,
             )
         )
 

@@ -9,6 +9,7 @@ reported, never hidden.
 
 from __future__ import annotations
 
+import bisect
 import hashlib
 import heapq
 import itertools
@@ -166,6 +167,7 @@ def _search(
     counter = itertools.count()
     arrivals: dict[str, int] = {}
     kept: dict[str, list[Path]] = {}
+    queued: dict[str, list[tuple[int, int]]] = {}  # per node, the best K arrivals so far, in order
     heap: list[tuple[int, int, int, str, tuple[Step, ...]]] = [
         (-Assurance.VALIDATED, 0, next(counter), start.id, ())
     ]
@@ -193,8 +195,18 @@ def _search(
             following = step.edge.target
             if following in visited or following not in useful:
                 continue
-            assurance = min(-negative, int(step.edge.assurance))
-            heapq.heappush(heap, (-assurance, length + 1, next(counter), following, (*steps, step)))
+            weakest = -min(-negative, int(step.edge.assurance))
+            if following not in targets:
+                # Whatever has K arrivals ahead of it would be dropped when its turn comes. Dropping it
+                # now gives the same result with a queue that is shorter by orders of magnitude.
+                ahead = queued.setdefault(following, [])
+                if len(ahead) == bounds.arrivals_per_node:
+                    if (weakest, length + 1) >= ahead[-1]:
+                        result.limits_hit.add("arrivals_per_node")
+                        continue
+                    ahead.pop()
+                bisect.insort(ahead, (weakest, length + 1))
+            heapq.heappush(heap, (weakest, length + 1, next(counter), following, (*steps, step)))
     for paths in kept.values():
         result.paths.extend(paths)
 

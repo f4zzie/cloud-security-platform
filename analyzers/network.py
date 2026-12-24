@@ -11,6 +11,7 @@ from __future__ import annotations
 import ipaddress
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from functools import cache, lru_cache
 from itertools import pairwise
 from typing import Any
 
@@ -56,6 +57,7 @@ class Rect:
         return out
 
 
+@lru_cache(maxsize=50_000)
 def cidr_range(cidr: str) -> tuple[int, int, int]:
     """(version, first address, last address)"""
     network = ipaddress.ip_network(cidr, strict=False)
@@ -66,12 +68,13 @@ def _everything(version: int) -> tuple[int, int]:
     return 0, 2 ** (32 if version == 4 else 128) - 1
 
 
-def public_sources(version: int) -> list[Rect]:
+@cache
+def public_sources(version: int) -> tuple[Rect, ...]:
     space = [Rect(_everything(version), ALL_PORTS)]
     for cidr in _NOT_PUBLIC[version]:
         _, low, high = cidr_range(cidr)
         space = [piece for rect in space for piece in rect.subtract(Rect((low, high), ALL_PORTS))]
-    return space
+    return tuple(space)
 
 
 def _first_match(traffic: list[Rect], rules: Iterable[tuple[Rect, bool]]) -> list[Rect]:
@@ -146,6 +149,10 @@ class NetworkAnalyzer:
         self._main_route: dict[str, Asset] = {}
         self._nacl_by_subnet: dict[str, Asset] = {}
         self._default_nacl: dict[str, Asset] = {}
+        self._opened: dict[
+            tuple[tuple[str, ...], str, int, tuple[str, ...]],
+            tuple[list[tuple[Rect, dict[str, Any]]], list[str]],
+        ] = {}
         for table in index.of_type("aws.ec2.route_table"):
             if table.get("main"):
                 self._main_route[table.config["vpc_id"]] = table
@@ -217,7 +224,18 @@ class NetworkAnalyzer:
     def _sg_rects(
         self, group_ids: Iterable[str], direction: str, version: int, peer_groups: Iterable[str] = ()
     ) -> tuple[list[tuple[Rect, dict[str, Any]]], list[str]]:
-        """Rectangles opened by the rules, with the rule that opens each, and unreadable groups."""
+        """Rectangles opened by the rules, with the rule that opens each, and unreadable groups.
+
+        Many instances share their groups, so the answer is remembered; callers only read it."""
+        group_ids, peer_groups = tuple(group_ids), tuple(peer_groups)
+        key = (group_ids, direction, version, peer_groups)
+        if key not in self._opened:
+            self._opened[key] = self._work_out_rects(group_ids, direction, version, peer_groups)
+        return self._opened[key]
+
+    def _work_out_rects(
+        self, group_ids: tuple[str, ...], direction: str, version: int, peer_groups: tuple[str, ...]
+    ) -> tuple[list[tuple[Rect, dict[str, Any]]], list[str]]:
         opened: list[tuple[Rect, dict[str, Any]]] = []
         missing: list[str] = []
         peers = set(peer_groups)
@@ -268,7 +286,7 @@ class NetworkAnalyzer:
     def _from_internet(self, endpoint: Endpoint, subnet_id: str, version: int) -> Reach:
         requirements: list[str] = []
         evidence: list[str] = []
-        traffic = public_sources(version)
+        traffic = list(public_sources(version))
 
         routed, ranges, source = self.internet_routed(subnet_id, version)
         if routed is Tri.UNKNOWN:

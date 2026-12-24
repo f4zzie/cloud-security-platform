@@ -32,19 +32,31 @@ class Context:
 
     def get(self, key: str) -> tuple[str, ...] | Missing:
         key = key.lower()
-        if key in self._values:
-            return self._values[key]
-        if key in self._absent or key.startswith(self._prefixes):
-            return Missing.ABSENT
-        return Missing.UNKNOWN
+        found = self._find(key)
+        if found is not None:
+            return found
+        return Missing.ABSENT if key.startswith(self._prefixes) else Missing.UNKNOWN
 
     def merged(self, other: Context) -> Context:
         """Return a new context where ``other`` wins on conflicts."""
-        result = Context()
-        result._values = {
-            **{k: v for k, v in self._values.items() if k not in other._absent},
-            **other._values,
-        }
-        result._absent = (self._absent - other._values.keys()) | other._absent
-        result._prefixes = tuple(dict.fromkeys(self._prefixes + other._prefixes))
-        return result
+        return _Merged(self, other)
+
+    def _find(self, key: str) -> tuple[str, ...] | Missing | None:
+        """The value or explicit absence of a lower-case key, without the prefixes."""
+        if key in self._values:
+            return self._values[key]
+        return Missing.ABSENT if key in self._absent else None
+
+
+class _Merged(Context):
+    """Two contexts, looked up when a condition asks: most requests never look at one."""
+
+    def __init__(self, base: Context, other: Context) -> None:
+        self._layers = (other, base)
+        self._prefixes = tuple(dict.fromkeys(base._prefixes + other._prefixes))
+
+    def _find(self, key: str) -> tuple[str, ...] | Missing | None:
+        for layer in self._layers:
+            if (found := layer._find(key)) is not None:
+                return found
+        return None

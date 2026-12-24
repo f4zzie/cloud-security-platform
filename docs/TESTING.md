@@ -44,6 +44,27 @@ uv run pytest tests/e2e
 
 Port 8102 must be free. `CSPM_SCREENSHOTS=docs/screenshots` writes the pictures used in the documentation.
 
+## Speed of the analysis
+
+`tests/unit/paths/test_performance.py` does not look at the clock. It counts what the analysis does (policy evaluations, network
+questions, search steps) and checks that the counts grow no faster than the number of steps in the graph. The result is the same on every machine. Times come from a separate
+script:
+
+```sh
+uv run python scripts/benchmark.py --scales 1 2 4 --digest new.json   # add --varied 40 for random organisations
+```
+
+`--digest` writes a fingerprint of every graph and every path. Run it before and after a change of the engine; equal files mean equal
+results. Measured on 2026-12-24 on a four-core laptop that was busy with other work (CPU time in brackets; release 0.1 is commit `40a355a`):
+
+| Assets | Steps in the graph | Paths | Release 0.1 | Now |
+|---|---|---|---|---|
+| 338 | 4,314 | 174 | 10.6 s (7.1 s) | 1.8 s (1.6 s) |
+| 658 | 16,630 | 578 | 38.5 s (26.6 s) | 7.0 s (5.8 s) |
+| 1,298 | 65,262 | 2,056 | 128.8 s (98.8 s) | 36.0 s (23.8 s) |
+
+The fingerprints of these three and of 40 random organisations and both demo snapshots were identical.
+
 ## How the difficult parts are tested
 
 - **IAM**: tables of cases that restate the AWS documentation and name the page (`tests/unit/iam`).
