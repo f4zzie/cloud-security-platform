@@ -80,10 +80,11 @@ def test_throttling_per_account(fresh: Site) -> None:
         assert client.login("viewer", "wrong password").status_code == 401
     blocked = client.login("viewer")  # even with the right password
     assert blocked.status_code == 429
-    assert int(blocked.headers["Retry-After"]) == 15 * 60
+    assert 0 < int(blocked.headers["Retry-After"]) <= 30  # the first wait is short, later ones grow
     assert client.login("analyst").status_code == 200
     with fresh.app.state.factory() as db:
-        db.execute(update(m.LoginFailure).values(at=m.utcnow() - timedelta(minutes=16)))
+        past = m.utcnow() - timedelta(minutes=16)
+        db.execute(update(m.LoginThrottle).values(last_at=past, blocked_until=past))
         db.commit()
     assert client.login("viewer").status_code == 200
 
