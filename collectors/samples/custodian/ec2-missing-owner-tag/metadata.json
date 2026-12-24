@@ -1,0 +1,23 @@
+{
+ "policy": {
+  "name": "ec2-missing-owner-tag",
+  "resource": "aws.ec2",
+  "description": "Instances without an Owner tag",
+  "metadata": {
+   "severity": "low"
+  },
+  "filters": []
+ },
+ "version": "0.9.40",
+ "execution": {
+  "id": "sample",
+  "start": 1796623200.0,
+  "end_time": 1796623201.0,
+  "duration": 1.0
+ },
+ "config": {
+  "region": "us-east-1",
+  "account_id": "222222222222",
+  "output_dir": "out"
+ }
+}

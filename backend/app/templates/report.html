@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cloud security report: {{ report.scan.label }}</title>
+<style>
+body { font: 14px/1.5 system-ui, sans-serif; color: #1a2230; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.6rem; margin-bottom: .2rem; } h2 { margin-top: 2.2rem; border-bottom: 2px solid #d5dbe5; padding-bottom: .3rem; }
+h3 { margin: 1.6rem 0 .3rem; font-size: 1.05rem; }
+table { border-collapse: collapse; width: 100%; margin: .6rem 0; } th, td { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid #e3e7ee; vertical-align: top; }
+th { background: #f3f5f9; } td { overflow-wrap: anywhere; }
+.note { background: #f3f5f9; border-left: 4px solid #5a6b85; padding: .6rem .9rem; }
+.synthetic { background: #fff4d6; border-left-color: #a36a00; }
+.tag { border: 1px solid #8895aa; border-radius: 3px; padding: 0 .35rem; font-size: .82em; white-space: nowrap; }
+.muted { color: #55627a; } code, pre { font: 12px/1.45 ui-monospace, monospace; } pre { background: #f3f5f9; padding: .6rem; overflow-x: auto; white-space: pre-wrap; }
+ol.steps > li { margin-bottom: .6rem; } ul { margin: .2rem 0; padding-left: 1.2rem; }
+@media print { h3 { break-after: avoid; } ol.steps > li { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1>Cloud security posture and attack paths</h1>
+<p class="muted">{{ report.scan.label }} &middot; configuration of {{ report.scan.collected_at.strftime("%Y-%m-%d %H:%M UTC") }} &middot; report of {{ report.generated_at.strftime("%Y-%m-%d %H:%M UTC") }}</p>
+{% if report.scan.synthetic %}
+<p class="note synthetic"><strong>Synthetic data.</strong> This report describes a fictional organisation, not a real account.</p>
+{% endif %}
+<p class="note">{{ report.disclaimer }}</p>
+
+<h2>Summary</h2>
+{% set s = report.scan.summary %}
+<table>
+<tr><th>Accounts</th><td>{% for a in report.scan.accounts %}{{ a.name or a.id }} ({{ a.id }}){{ ", " if not loop.last }}{% endfor %}</td></tr>
+<tr><th>Regions</th><td>{{ report.scan.regions | join(", ") }}</td></tr>
+<tr><th>Resources</th><td>{{ s.assets }}</td></tr>
+<tr><th>Attack paths</th><td>{{ s.paths }}, total path risk {{ s.total_path_risk }}</td></tr>
+<tr><th>Failing checks</th><td>{{ s.findings.get("fail", 0) }} (passed {{ s.findings.get("pass", 0) }}, undetermined {{ s.findings.get("unknown", 0) }})</td></tr>
+<tr><th>Coverage gaps</th><td>{{ s.gaps }}{% if s.gaps %}: parts of the configuration could not be read, see the end of this report{% endif %}</td></tr>
+</table>
+{% if not s.search.complete %}
+<p class="note">The path search reached its limits ({{ s.search.limits_hit | join(", ") }}{% if s.search.truncated_pairs %}; {{ s.search.truncated_pairs }} start and target pairs have more routes than are listed{% endif %}). More paths may exist.</p>
+{% endif %}
+
+<h2>Fixes that remove the most path risk</h2>
+{% if report.choke_points.ranked %}
+<p>Each fix was applied to a copy of the configuration and all paths were computed again. Nothing was changed in the cloud.</p>
+<table>
+<tr><th>Fix</th><th>Paths closed</th><th>Path risk</th></tr>
+{% for p in report.choke_points.ranked[:10] %}
+<tr><td>{% for f in p.fixes %}{{ f.title }}{% if f.impact %}<br><span class="muted">{{ f.impact }}</span>{% endif %}{{ "<br>" | safe if not loop.last }}{% endfor %}</td><td>{{ p.broken_paths | length }}</td><td>{{ p.risk_before }} to {{ p.risk_after }}</td></tr>
+{% endfor %}
+</table>
+{% else %}
+<p>No fix candidates.</p>
+{% endif %}
+
+<h2>Attack paths</h2>
+{% for p in report.paths[:max_paths] %}
+<h3>{{ loop.index }}. {{ p.title }}</h3>
+<p><span class="tag">risk {{ p.risk }}, {{ p.severity }}</span> <span class="tag">{{ p.assurance | lower }}</span></p>
+<p><strong>Start:</strong> {{ p.start_condition }}<br><strong>Impact:</strong> {{ p.impact }}</p>
+<ol class="steps">
+{% for st in p.steps %}
+<li>{{ st.edge.summary }} <span class="tag">{{ st.edge.assurance | lower }}</span>
+<ul>
+{% for e in st.edge.evidence %}<li class="muted">{{ e.text }}</li>{% endfor %}
+{% for c in st.edge.conditions %}<li>Only if: {{ c }}</li>{% endfor %}
+{% for c in st.edge.prerequisites %}<li>Needs: {{ c }}</li>{% endfor %}
+</ul></li>
+{% endfor %}
+</ol>
+{% if p.fixes %}<p><strong>Changes that act on this path (a step that can be done in several ways stays open until each way is closed):</strong></p><ul>{% for f in p.fixes %}<li>{{ f.title }}</li>{% endfor %}</ul>{% endif %}
+{% else %}
+<p>No attack paths were found.{% if s.gaps %} Parts of the configuration could not be read, so this is not proof that none exist.{% endif %}</p>
+{% endfor %}
+{% if report.paths | length > max_paths %}
+<h3>Further paths</h3>
+<table><tr><th>Path</th><th>Risk</th><th>Assurance</th></tr>
+{% for p in report.paths[max_paths:] %}<tr><td>{{ p.title }}</td><td>{{ p.risk }}</td><td>{{ p.assurance | lower }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>Failing checks</h2>
+<table><tr><th>Risk</th><th>Check</th><th>Resource</th><th>Result and remediation</th></tr>
+{% for f in report.findings %}<tr><td>{{ f.risk }} {{ f.severity }}</td><td>{{ f.title }}</td><td><code>{{ f.asset_id }}</code></td><td>{{ f.message }}<br><span class="muted">{{ f.remediation }}</span></td></tr>
+{% else %}<tr><td colspan="4">None.</td></tr>{% endfor %}
+</table>
+
+{% if report.external_findings %}
+<h2>Failing results imported from other scanners</h2>
+<table><tr><th>Source</th><th>Severity</th><th>Result</th><th>Resource</th><th>Relation to own analysis</th></tr>
+{% for f in report.external_findings %}<tr><td>{{ f.source }}</td><td>{{ f.severity }}</td><td>{{ f.title }}</td><td><code>{{ f.resource_id }}</code></td><td>{{ f.relation | replace("_", " ") }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>What stopped other paths</h2>
+<table><tr><th>Control</th><th>From</th><th>To</th><th>Reason</th></tr>
+{% for b in report.blocked_steps %}<tr><td>{{ b.control_label }}</td><td>{{ b.source_label }}</td><td>{{ b.target_label }}</td><td>{{ b.reason }}</td></tr>
+{% else %}<tr><td colspan="4">None recorded.</td></tr>{% endfor %}
+</table>
+
+<h2>Coverage gaps</h2>
+{% if report.coverage_gaps %}
+<p>These reads failed. Related checks are reported as undetermined ({{ report.undetermined | length }}), never as passed.</p>
+<table><tr><th>Account</th><th>Region</th><th>Operation</th><th>Error</th></tr>
+{% for g in report.coverage_gaps %}<tr><td>{{ g.account_id }}</td><td>{{ g.region }}</td><td>{{ g.service }}:{{ g.operation }}</td><td>{{ g.code }}</td></tr>{% endfor %}
+</table>
+{% else %}<p>Every read succeeded.</p>{% endif %}
+
+{% if report.remediation %}
+<h2>Remediation status</h2>
+<table><tr><th>Item</th><th>Status</th><th>Assignee</th></tr>
+{% for r in report.remediation %}<tr><td>{{ r.title }}</td><td>{{ r.status | replace("_", " ") }}{% if r.awaiting_confirmation %} (not yet confirmed by a scan){% endif %}{% if r.accepted_until %} until {{ r.accepted_until.strftime("%Y-%m-%d") }}{% endif %}</td><td>{{ r.assignee }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+</body>
+</html>

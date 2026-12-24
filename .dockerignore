@@ -1,0 +1,15 @@
+**
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!NOTICE
+!backend
+!collectors
+!analyzers
+!attack_paths
+!frontend
+frontend/node_modules
+frontend/dist
+**/__pycache__
+**/*.pyc

@@ -1,0 +1,580 @@
+[
+ {
+  "message": "Potential secret found in the user data of i-bastion.",
+  "metadata": {
+   "event_code": "ec2_instance_secrets_user_data",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler",
+    "vendor_name": "Prowler",
+    "version": "5.0.0"
+   },
+   "profiles": [
+    "cloud",
+    "datetime"
+   ],
+   "tenant_uid": "",
+   "version": "1.4.0"
+  },
+  "severity_id": 5,
+  "severity": "Critical",
+  "status": "New",
+  "status_code": "FAIL",
+  "status_detail": "Potential secret found in the user data of i-bastion.",
+  "status_id": 1,
+  "finding_info": {
+   "created_time": 1796623200,
+   "title": "EC2 instance user data contains no secrets",
+   "desc": "EC2 instance user data contains no secrets",
+   "uid": "sample-ec2_instance_secrets_user_data-996",
+   "types": []
+  },
+  "resources": [
+   {
+    "cloud_partition": "aws",
+    "region": "us-east-1",
+    "group": {
+     "name": "ec2"
+    },
+    "labels": [],
+    "name": "i-bastion",
+    "type": "Other",
+    "uid": "arn:aws:ec2:us-east-1:222222222222:instance/i-bastion"
+   }
+  ],
+  "category_name": "Findings",
+  "category_uid": 2,
+  "class_name": "Detection Finding",
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "222222222222",
+    "name": "meridian-production",
+    "type": "AWS Account"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "Move the secret to Secrets Manager and rotate it.",
+   "references": [
+    "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html"
+   ]
+  },
+  "time": 1796623200,
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create"
+ },
+ {
+  "message": "i-bastion has IMDSv2 disabled or not required.",
+  "metadata": {
+   "event_code": "ec2_instance_imdsv2_enabled",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler",
+    "vendor_name": "Prowler",
+    "version": "5.0.0"
+   },
+   "profiles": [
+    "cloud",
+    "datetime"
+   ],
+   "tenant_uid": "",
+   "version": "1.4.0"
+  },
+  "severity_id": 4,
+  "severity": "High",
+  "status": "New",
+  "status_code": "FAIL",
+  "status_detail": "i-bastion has IMDSv2 disabled or not required.",
+  "status_id": 1,
+  "finding_info": {
+   "created_time": 1796623200,
+   "title": "EC2 instance requires IMDSv2",
+   "desc": "EC2 instance requires IMDSv2",
+   "uid": "sample-ec2_instance_imdsv2_enabled-996",
+   "types": []
+  },
+  "resources": [
+   {
+    "cloud_partition": "aws",
+    "region": "us-east-1",
+    "group": {
+     "name": "ec2"
+    },
+    "labels": [],
+    "name": "i-bastion",
+    "type": "Other",
+    "uid": "arn:aws:ec2:us-east-1:222222222222:instance/i-bastion"
+   }
+  ],
+  "category_name": "Findings",
+  "category_uid": 2,
+  "class_name": "Detection Finding",
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "222222222222",
+    "name": "meridian-production",
+    "type": "AWS Account"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "",
+   "references": []
+  },
+  "time": 1796623200,
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create"
+ },
+ {
+  "message": "i-web-1 requires IMDSv2.",
+  "metadata": {
+   "event_code": "ec2_instance_imdsv2_enabled",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler",
+    "vendor_name": "Prowler",
+    "version": "5.0.0"
+   },
+   "profiles": [
+    "cloud",
+    "datetime"
+   ],
+   "tenant_uid": "",
+   "version": "1.4.0"
+  },
+  "severity_id": 4,
+  "severity": "High",
+  "status": "New",
+  "status_code": "PASS",
+  "status_detail": "i-web-1 requires IMDSv2.",
+  "status_id": 1,
+  "finding_info": {
+   "created_time": 1796623200,
+   "title": "EC2 instance requires IMDSv2",
+   "desc": "EC2 instance requires IMDSv2",
+   "uid": "sample-ec2_instance_imdsv2_enabled-31",
+   "types": []
+  },
+  "resources": [
+   {
+    "cloud_partition": "aws",
+    "region": "us-east-1",
+    "group": {
+     "name": "ec2"
+    },
+    "labels": [],
+    "name": "i-web-1",
+    "type": "Other",
+    "uid": "arn:aws:ec2:us-east-1:222222222222:instance/i-web-1"
+   }
+  ],
+  "category_name": "Findings",
+  "category_uid": 2,
+  "class_name": "Detection Finding",
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "222222222222",
+    "name": "meridian-production",
+    "type": "AWS Account"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "",
+   "references": []
+  },
+  "time": 1796623200,
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create"
+ },
+ {
+  "message": "i-web-1 uses an AMI that is past its deprecation date.",
+  "metadata": {
+   "event_code": "ec2_instance_with_outdated_ami",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler",
+    "vendor_name": "Prowler",
+    "version": "5.0.0"
+   },
+   "profiles": [
+    "cloud",
+    "datetime"
+   ],
+   "tenant_uid": "",
+   "version": "1.4.0"
+  },
+  "severity_id": 4,
+  "severity": "High",
+  "status": "New",
+  "status_code": "FAIL",
+  "status_detail": "i-web-1 uses an AMI that is past its deprecation date.",
+  "status_id": 1,
+  "finding_info": {
+   "created_time": 1796623200,
+   "title": "EC2 instance does not use an outdated AMI",
+   "desc": "EC2 instance does not use an outdated AMI",
+   "uid": "sample-ec2_instance_with_outdated_ami-31",
+   "types": []
+  },
+  "resources": [
+   {
+    "cloud_partition": "aws",
+    "region": "us-east-1",
+    "group": {
+     "name": "ec2"
+    },
+    "labels": [],
+    "name": "i-web-1",
+    "type": "Other",
+    "uid": "arn:aws:ec2:us-east-1:222222222222:instance/i-web-1"
+   }
+  ],
+  "category_name": "Findings",
+  "category_uid": 2,
+  "class_name": "Detection Finding",
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "222222222222",
+    "name": "meridian-production",
+    "type": "AWS Account"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "Rebuild from a current image.",
+   "references": []
+  },
+  "time": 1796623200,
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create"
+ },
+ {
+  "message": "Bucket allows requests over insecure transport.",
+  "metadata": {
+   "event_code": "s3_bucket_secure_transport_policy",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler",
+    "vendor_name": "Prowler",
+    "version": "5.0.0"
+   },
+   "profiles": [
+    "cloud",
+    "datetime"
+   ],
+   "tenant_uid": "",
+   "version": "1.4.0"
+  },
+  "severity_id": 3,
+  "severity": "Medium",
+  "status": "New",
+  "status_code": "FAIL",
+  "status_detail": "Bucket allows requests over insecure transport.",
+  "status_id": 1,
+  "finding_info": {
+   "created_time": 1796623200,
+   "title": "S3 bucket denies insecure transport",
+   "desc": "S3 bucket denies insecure transport",
+   "uid": "sample-s3_bucket_secure_transport_policy-868",
+   "types": []
+  },
+  "resources": [
+   {
+    "cloud_partition": "aws",
+    "region": "us-east-1",
+    "group": {
+     "name": "s3"
+    },
+    "labels": [],
+    "name": "arn:aws:s3:::meridian-customer-records",
+    "type": "Other",
+    "uid": "arn:aws:s3:::meridian-customer-records"
+   }
+  ],
+  "category_name": "Findings",
+  "category_uid": 2,
+  "class_name": "Detection Finding",
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "222222222222",
+    "name": "meridian-production",
+    "type": "AWS Account"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "",
+   "references": []
+  },
+  "time": 1796623200,
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create"
+ },
+ {
+  "message": "orders is encrypted.",
+  "metadata": {
+   "event_code": "rds_instance_storage_encrypted",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler",
+    "vendor_name": "Prowler",
+    "version": "5.0.0"
+   },
+   "profiles": [
+    "cloud",
+    "datetime"
+   ],
+   "tenant_uid": "",
+   "version": "1.4.0"
+  },
+  "severity_id": 3,
+  "severity": "Medium",
+  "status": "New",
+  "status_code": "PASS",
+  "status_detail": "orders is encrypted.",
+  "status_id": 1,
+  "finding_info": {
+   "created_time": 1796623200,
+   "title": "RDS instance storage is encrypted",
+   "desc": "RDS instance storage is encrypted",
+   "uid": "sample-rds_instance_storage_encrypted-44",
+   "types": []
+  },
+  "resources": [
+   {
+    "cloud_partition": "aws",
+    "region": "us-east-1",
+    "group": {
+     "name": "rds"
+    },
+    "labels": [],
+    "name": "arn:aws:rds:us-east-1:222222222222:db:orders",
+    "type": "Other",
+    "uid": "arn:aws:rds:us-east-1:222222222222:db:orders"
+   }
+  ],
+  "category_name": "Findings",
+  "category_uid": 2,
+  "class_name": "Detection Finding",
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "222222222222",
+    "name": "meridian-production",
+    "type": "AWS Account"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "",
+   "references": []
+  },
+  "time": 1796623200,
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create"
+ },
+ {
+  "message": "A multi-region trail is logging.",
+  "metadata": {
+   "event_code": "cloudtrail_multi_region_enabled",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler",
+    "vendor_name": "Prowler",
+    "version": "5.0.0"
+   },
+   "profiles": [
+    "cloud",
+    "datetime"
+   ],
+   "tenant_uid": "",
+   "version": "1.4.0"
+  },
+  "severity_id": 4,
+  "severity": "High",
+  "status": "New",
+  "status_code": "PASS",
+  "status_detail": "A multi-region trail is logging.",
+  "status_id": 1,
+  "finding_info": {
+   "created_time": 1796623200,
+   "title": "CloudTrail records every region",
+   "desc": "CloudTrail records every region",
+   "uid": "sample-cloudtrail_multi_region_enabled-926",
+   "types": []
+  },
+  "resources": [
+   {
+    "cloud_partition": "aws",
+    "region": "us-east-1",
+    "group": {
+     "name": "cloudtrail"
+    },
+    "labels": [],
+    "name": "arn:aws:iam::222222222222:root",
+    "type": "Other",
+    "uid": "arn:aws:iam::222222222222:root"
+   }
+  ],
+  "category_name": "Findings",
+  "category_uid": 2,
+  "class_name": "Detection Finding",
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "222222222222",
+    "name": "meridian-production",
+    "type": "AWS Account"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "",
+   "references": []
+  },
+  "time": 1796623200,
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create"
+ },
+ {
+  "message": "GuardDuty is not enabled.",
+  "metadata": {
+   "event_code": "guardduty_is_enabled",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler",
+    "vendor_name": "Prowler",
+    "version": "5.0.0"
+   },
+   "profiles": [
+    "cloud",
+    "datetime"
+   ],
+   "tenant_uid": "",
+   "version": "1.4.0"
+  },
+  "severity_id": 3,
+  "severity": "Medium",
+  "status": "New",
+  "status_code": "FAIL",
+  "status_detail": "GuardDuty is not enabled.",
+  "status_id": 1,
+  "finding_info": {
+   "created_time": 1796623200,
+   "title": "GuardDuty is enabled",
+   "desc": "GuardDuty is enabled",
+   "uid": "sample-guardduty_is_enabled-65",
+   "types": []
+  },
+  "resources": [
+   {
+    "cloud_partition": "aws",
+    "region": "us-east-1",
+    "group": {
+     "name": "guardduty"
+    },
+    "labels": [],
+    "name": "unknown",
+    "type": "Other",
+    "uid": "arn:aws:guardduty:us-east-1:222222222222:detector/unknown"
+   }
+  ],
+  "category_name": "Findings",
+  "category_uid": 2,
+  "class_name": "Detection Finding",
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "222222222222",
+    "name": "meridian-production",
+    "type": "AWS Account"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "",
+   "references": []
+  },
+  "time": 1796623200,
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create"
+ },
+ {
+  "message": "Review the contact details in the console.",
+  "metadata": {
+   "event_code": "account_maintain_current_contact_details",
+   "product": {
+    "name": "Prowler",
+    "uid": "prowler",
+    "vendor_name": "Prowler",
+    "version": "5.0.0"
+   },
+   "profiles": [
+    "cloud",
+    "datetime"
+   ],
+   "tenant_uid": "",
+   "version": "1.4.0"
+  },
+  "severity_id": 3,
+  "severity": "Medium",
+  "status": "New",
+  "status_code": "MANUAL",
+  "status_detail": "Review the contact details in the console.",
+  "status_id": 1,
+  "finding_info": {
+   "created_time": 1796623200,
+   "title": "Account contact details are current",
+   "desc": "Account contact details are current",
+   "uid": "sample-account_maintain_current_contact_details-749",
+   "types": []
+  },
+  "resources": [
+   {
+    "cloud_partition": "aws",
+    "region": "us-east-1",
+    "group": {
+     "name": "account"
+    },
+    "labels": [],
+    "name": "222222222222",
+    "type": "Other",
+    "uid": "222222222222"
+   }
+  ],
+  "category_name": "Findings",
+  "category_uid": 2,
+  "class_name": "Detection Finding",
+  "class_uid": 2004,
+  "cloud": {
+   "account": {
+    "uid": "222222222222",
+    "name": "meridian-production",
+    "type": "AWS Account"
+   },
+   "provider": "aws",
+   "region": "us-east-1"
+  },
+  "remediation": {
+   "desc": "",
+   "references": []
+  },
+  "time": 1796623200,
+  "type_uid": 200401,
+  "type_name": "Detection Finding: Create"
+ }
+]

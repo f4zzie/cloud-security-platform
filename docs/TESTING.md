@@ -1,0 +1,54 @@
+# Testing
+
+No test needs a cloud account. `tests/conftest.py` removes all `AWS_` variables, sets dummy credentials, points the AWS files to
+`/dev/null` and blocks every connection that does not go to this machine. `tests/unit/collectors/test_isolation.py` tests that.
+
+```sh
+uv sync --frozen --all-extras        # the Azure and Google Cloud tests need the extras
+npm --prefix frontend ci
+```
+
+| Command | Covers | Time |
+|---|---|---|
+| `uv run pytest tests/unit` | IAM evaluator, network, checks, graph, paths, choke points, risk, importers, adapters | 1 min |
+| `uv run pytest tests/integration` | AWS collector and read-only guard against moto | 2 min |
+| `uv run pytest tests/app` | Migrations, API, roles, sessions, uploads, workflows, on SQLite | 2 min |
+| `uv run pytest tests/app -m postgres` | The same on PostgreSQL | 3 min |
+| `uv run pytest tests/e2e` | A real server and a real browser, with accessibility checks | 2 min |
+| `npm --prefix frontend test` | Graph layout, formatting, components | 5 s |
+| `make lint` | ruff, mypy, TypeScript | |
+
+`make test` runs everything except PostgreSQL and the browser. The two halves of the integration tests are independent and can run at the
+same time: `tests/integration/collectors/test_aws_failures.py`, and the rest.
+
+## PostgreSQL
+
+Any empty server will do. Each test module creates and drops its own database, so the user must be allowed to do that.
+
+```sh
+docker run -d --rm --name cloud-security-platform-testdb -e POSTGRES_PASSWORD=test-only -p 127.0.0.1:5442:5432 postgres:18
+export CSPM_TEST_POSTGRES_URL=postgresql://postgres:test-only@127.0.0.1:5442/postgres
+uv run pytest tests/app -m postgres
+docker stop cloud-security-platform-testdb
+```
+
+Without the variable these tests are skipped.
+
+## Browser
+
+```sh
+npm --prefix frontend run build
+uv run playwright install chromium   # or set CSPM_TEST_BROWSER to an installed Chromium
+uv run pytest tests/e2e
+```
+
+Port 8102 must be free. `CSPM_SCREENSHOTS=docs/screenshots` writes the pictures used in the documentation.
+
+## How the difficult parts are tested
+
+- **IAM**: tables of cases that restate the AWS documentation and name the page (`tests/unit/iam`).
+- **Precision of paths**: for each control (control policy, boundary, network ACL, explicit deny, KMS, public access block, IMDS) there is
+  a case it stops and the same case without it. The demo organisation has a list of paths that must exist and near-misses that must not.
+- **Choke points**: every candidate fix is applied and recomputed by brute force; none may beat the ranking, and every fix
+  must remove or weaken the step that proposes it.
+- **Failed reads**: the listings and the single reads of the collector are made to fail one at a time. Each must become a gap, and no check may pass because of it.

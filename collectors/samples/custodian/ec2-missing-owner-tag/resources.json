@@ -1,0 +1,10 @@
+[
+ {
+  "InstanceId": "i-batch-1",
+  "Tags": []
+ },
+ {
+  "InstanceId": "i-bastion",
+  "Tags": []
+ }
+]
