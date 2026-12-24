@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -175,8 +176,17 @@ def agrees(own: Decision, aws: Simulated) -> bool:
     """The simulator answers yes or no. Where the engine answers "it depends", the simulator must
     refuse and say that a context value was missing."""
     if own.outcome is OPEN:
-        return aws.decision != "allowed" and bool(aws.missing)
-    return aws.decision == _AWS_WORDS[own.outcome]
+        # Only the documented condition form can be compared. Fail closed for
+        # unfamiliar requirements rather than matching any missing context key.
+        expected: set[str] = set()
+        for requirement in own.requirements:
+            match = re.match(r"^\S+ ([a-zA-Z0-9:./_-]+) \[", requirement)
+            if not match:
+                return False
+            expected.add(match[1].casefold())
+        supplied = {key.casefold() for key in aws.missing}
+        return bool(expected) and aws.decision == "implicitDeny" and expected == supplied
+    return not aws.missing and aws.decision == _AWS_WORDS[own.outcome]
 
 
 @dataclass(frozen=True)

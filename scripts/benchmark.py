@@ -193,10 +193,16 @@ def main() -> None:
         analysis = analyze(snapshot)
         elapsed, busy = time.perf_counter() - started, time.process_time() - busy
         peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
+        search = analysis.search
+        reasons = set(search.limits_hit)
+        if search.truncated:
+            reasons.add("paths_per_pair")
         print(
             f"{name:20} {len(snapshot.assets):6,} assets {len(analysis.graph.edges):8,} edges "
-            f"{len(analysis.paths):6,} paths {elapsed:7.2f} s ({busy:6.2f} s CPU) {peak:5} MB peak so far  "
-            f"{'complete' if analysis.search.complete else 'limits: ' + ', '.join(sorted(analysis.search.limits_hit) or ['pairs'])}",
+            f"{search.popped:,} pops {search.expansions:,} expansions "
+            f"{len(search.truncated):,} capped pairs {len(analysis.paths):6,} paths "
+            f"{elapsed:7.2f} s ({busy:6.2f} s CPU) {peak:5} MiB peak so far  "
+            f"complete={search.complete} limits={','.join(sorted(reasons)) or 'none'}",
             flush=True,
         )
         if args.digest:

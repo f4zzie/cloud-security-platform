@@ -69,6 +69,10 @@ class SearchResult:
     truncated: list[tuple[str, str]] = field(default_factory=list)  # pairs with more paths than kept
     limits_hit: set[str] = field(default_factory=set)  # names of bounds that cut the search
 
+    # Count queue work separately from actual traversal. These never control the search.
+    popped: int = 0
+    expansions: int = 0
+
     @property
     def complete(self) -> bool:
         return not self.truncated and not self.limits_hit
@@ -173,6 +177,7 @@ def _search(
     ]
     while heap:
         negative, length, _, node, steps = heapq.heappop(heap)
+        result.popped += 1
         arrivals[node] = arrivals.get(node, 0) + 1
         if node in targets and steps and _reportable(start, steps):
             path = Path(start.id, node, steps)
@@ -190,6 +195,7 @@ def _search(
         if length >= bounds.max_steps:
             result.limits_hit.add("max_steps")
             continue
+        result.expansions += 1
         visited = {start.id, *(s.edge.target for s in steps)}
         for step in hops.get(node, []):
             following = step.edge.target

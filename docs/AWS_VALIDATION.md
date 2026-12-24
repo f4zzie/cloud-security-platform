@@ -56,3 +56,40 @@ with the page. Do not perform the escalation; `iam:SimulatePrincipalPolicy` answ
 
 Store the table with the date, the account's purpose and the commit. Then update [TEST_REPORT](TEST_REPORT.md) and [LIMITATIONS](LIMITATIONS.md) with what
 was compared, and only that.
+
+## Evidence gates for independent review
+
+No live result is bundled. Freeze the snapshot and cases before accepting any
+reference answer. For each row record the case ID, decision, missing context,
+reference source, timestamp, anonymized input version and discrepancy status.
+Do not include credentials. A simulator request-shape test or expected constant
+in the same repository is not an independent answer.
+
+- Identity policy: identity-allow and nothing-allows. Require matching grant and
+  implicit denial from an external policy decision.
+- Explicit deny: explicit-deny and deny-of-another-action. Do not collapse
+  explicit deny and absence of a grant.
+- Resource policies: same-account, named principal and cross-account controls.
+  Compare only for principal types supported by the reference executor.
+- Permission boundaries: boundary-silent, boundary-allows, boundary-denies.
+  Preserve the distinction between user and role principals.
+- Conditions: matching, mismatching and missing context. Compare the actual
+  missing key as well as the decision, not just the presence of some missing key.
+- SCP: require independently reviewed organization evidence for a permitted
+  case and an inherited restriction. Do not count an identity-only simulation.
+- RCP: require independent evidence at the resource account for an applicable
+  service, an explicit restriction and an unsupported-service control.
+- Role assumption: caller-side authorization is separate from role trust.
+  Mark the trust side unverified unless separately attested by the owner.
+- PassRole: compare authorized and out-of-scope service contexts as policy
+  decisions only. An IAM result does not establish an end-to-end path.
+
+The AWS custom-policy simulator cannot establish all of these. Unsupported,
+unavailable and differing results must be reported separately. The existing
+27 cases do not independently validate organization policy enforcement.
+
+Provider support: AWS snapshot analysis and the documented subset of read-only
+collectors are implemented, with offline tests; live agreement, complete inventory
+and long-session renewal remain unverified. Azure and Google Cloud implement
+limited inventory and seven checks with supplied responses. Neither has AWS
+permission or path parity. See LIMITATIONS.md for omitted services and context.
