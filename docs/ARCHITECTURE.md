@@ -11,7 +11,8 @@ collectors  ->  snapshot  ->  IAM evaluator, network model, checks  ->  graph  -
 | Directory | Contents | Depends on |
 |---|---|---|
 | `analyzers/` | Snapshot model, `iam/` evaluator, network reachability, `checks/`, sensitivity, risk, correlation | nothing |
-| `attack_paths/` | Graph, builder, escalation catalogue, path engine, fixes, what-if, choke points | `analyzers` |
+| `attack_paths/` | Graph, escalation catalogue, path engine, fixes, what-if, choke points | `analyzers` |
+| `attack_paths/building/` | The parts of the graph construction: `identities`, `escalation`, `resources`, `federation`, `network`, and the `workbench` they share. `attack_paths/builder.py` puts them in order | `analyzers` |
 | `collectors/` | AWS, Azure, Google Cloud, fixture files, importers, Prowler runner | `analyzers.model` |
 | `backend/app/` | `api` (routes), `services` (use cases), models, configuration, command line | all above |
 | `frontend/` | React application, uses only `/api/v1` | |

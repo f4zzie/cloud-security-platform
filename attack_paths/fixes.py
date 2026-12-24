@@ -52,6 +52,12 @@ def deny_actions(principal: Asset, actions: list[str], resource: str) -> Fix:
         "Statement": [{"Effect": "Deny", "Action": actions, "Resource": resource}],
     }
     text = json.dumps(document)
+    # The same text as json.dumps(document, indent=2), which is slow and called for every edge.
+    listed = ",\n".join(f"        {json.dumps(a)}" for a in actions)
+    indented = (
+        '{\n  "Version": "2012-10-17",\n  "Statement": [\n    {\n      "Effect": "Deny",\n'
+        f'      "Action": [\n{listed}\n      ],\n      "Resource": {json.dumps(resource)}\n    }}\n  ]\n}}'
+    )
     return Fix(
         kind="deny_actions",
         target=principal.id,
@@ -63,7 +69,7 @@ def deny_actions(principal: Asset, actions: list[str], resource: str) -> Fix:
         f"--policy-document '{text}'",
         terraform=(
             f'resource "aws_iam_{kind}_policy" "deny_attack_path_step" {{\n  name = "deny-attack-path-step"\n'
-            f'  {kind} = "{principal.name}"\n  policy = jsonencode({json.dumps(document, indent=2)})\n}}'
+            f'  {kind} = "{principal.name}"\n  policy = jsonencode({indented})\n}}'
         ),
     )
 
