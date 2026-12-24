@@ -159,6 +159,7 @@ describe("errors", () => {
   it("shows the message with the request id and tries again", async () => {
     let broken = true;
     answers["GET /scans/1/blocked"] = { items: [] };
+    answers["GET /techniques"] = { items: [], not_covered: [{ permissions: "ecs:ExecuteCommand", reason: "containers are not collected" }] };
     answers["GET /scans/1/gaps"] = () => (broken ? failure(500, "Something went wrong on the server.") : json({ items: [] }));
     open("/scan/1/coverage");
     const alert = await screen.findByRole("alert");
@@ -166,6 +167,7 @@ describe("errors", () => {
     broken = false;
     await userEvent.click(within(alert).getByRole("button", { name: "Try again" }));
     expect(await screen.findByText("Every read succeeded")).toBeTruthy();
+    expect(screen.getByText("ecs:ExecuteCommand")).toBeTruthy(); // the limits of the analysis stand next to its gaps
   });
 
   it("explains an unknown scan and an unknown page", async () => {

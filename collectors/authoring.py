@@ -67,6 +67,10 @@ def acl(
 OPEN_ACL = [acl(100, "allow"), acl(100, "allow", egress=True)]
 
 
+# An organisation written here is complete unless a gap says otherwise.
+LATER_TYPES = ("aws.cloudformation.stack", "aws.codebuild.project")
+
+
 class SnapshotBuilder:
     def __init__(self, collected_at: datetime, region: str = "us-east-1", description: str = "") -> None:
         self.region = region
@@ -91,6 +95,7 @@ class SnapshotBuilder:
         scps: dict[str, list[tuple[str, dict[str, Any]]]] | None = None,
         rcps: dict[str, list[tuple[str, dict[str, Any]]]] | None = None,
         tags: dict[str, str] | None = None,
+        listed_types: tuple[str, ...] = LATER_TYPES,
         **config: Any,
     ) -> str:
         """Add an account and make it current. ``scps`` maps a level to extra (name, document)
@@ -116,6 +121,7 @@ class SnapshotBuilder:
                 org_id=org_id,
                 scp_levels=levels(scps, "FullAWSAccess") if org_id else [],
                 rcp_levels=levels(rcps, "RCPFullAWSAccess") if org_id else [],
+                listed_types=list(listed_types),
             )
         )
         self.account_id = account_id
@@ -392,6 +398,14 @@ class SnapshotBuilder:
         }
         return self.asset("aws.s3.bucket", f"arn:aws:s3:::{name}", name=name, tags=tags,
                           unknown=config.pop("unknown", None), **{**defaults, **config})  # fmt: skip
+
+    def stack(self, name: str, role: str | None = None, **config: Any) -> str:
+        arn = self.arn("cloudformation", f"stack/{name}/0f000000-0000-0000-0000-000000000001")
+        return self.asset("aws.cloudformation.stack", arn, name=name, role=role, **config)
+
+    def build_project(self, name: str, role: str, **config: Any) -> str:
+        arn = self.arn("codebuild", f"project/{name}")
+        return self.asset("aws.codebuild.project", arn, name=name, role=role, **config)
 
     def key(self, name: str, key_policy: dict[str, Any] | None = None, **config: Any) -> str:
         root = allow("kms:*", Principal={"AWS": self.arn("iam", "root")})

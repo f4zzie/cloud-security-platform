@@ -5,7 +5,16 @@
 - **No live cloud account was used.** The AWS collector is tested against moto, an imitation that differs from AWS in places. The Azure and
   Google Cloud adapters are tested with the real client libraries against answers written for the tests.
 - **Prowler and Cloud Custodian were not run.** Importers follow their documented output formats; the Prowler runner is tested with a stand-in program.
-- The CI workflow has not run on GitHub.
+
+## Escalation techniques
+
+[CHECKS](CHECKS.md) lists the techniques that are evaluated and the known ones that are not. The Coverage page and every HTML report show the second list,
+because a path that needs one of those permissions is missing from the results.
+
+- Some steps depend on something no configuration shows, such as an installed agent or a build that has to start. They are always conditional and name it.
+- Stacks and build projects are read since version 0.2. In a snapshot without them, or if the read was refused, a role that trusts
+  CloudFormation or CodeBuild is reported as conditionally reachable for whoever may update stacks or start builds.
+- A rewritten bucket policy, secret policy or key policy is evaluated for read access only.
 
 ## AWS analysis
 

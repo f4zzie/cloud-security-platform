@@ -105,6 +105,14 @@ ol.steps > li { margin-bottom: .6rem; } ul { margin: .2rem 0; padding-left: 1.2r
 </table>
 {% else %}<p>Every read succeeded.</p>{% endif %}
 
+{% if report.not_evaluated %}
+<h2>Escalation techniques that are not evaluated</h2>
+<p>A path that needs one of these permissions is missing from this report. Review who holds them.</p>
+<table><tr><th>Permissions</th><th>Reason</th></tr>
+{% for n in report.not_evaluated %}<tr><td>{{ n.permissions }}</td><td>{{ n.reason }}</td></tr>{% endfor %}
+</table>
+{% endif %}
+
 {% if report.remediation %}
 <h2>Remediation status</h2>
 <table><tr><th>Item</th><th>Status</th><th>Assignee</th></tr>

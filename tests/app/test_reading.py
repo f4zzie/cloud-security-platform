@@ -164,6 +164,7 @@ def test_history(demo: Site, scan: str) -> None:
 
 def test_html_report(demo: Site, scan: str) -> None:
     response = demo.viewer.request("GET", f"{scan}/report")
+    assert "Escalation techniques that are not evaluated" in response.text
     assert "attachment" in response.headers["Content-Disposition"]
     assert "script" not in response.headers["Content-Security-Policy"]
     assert "Synthetic data" in response.text and "Coverage gaps" in response.text
@@ -174,6 +175,7 @@ def test_json_report(demo: Site, scan: str) -> None:
     report = demo.viewer.request("GET", f"{scan}/report", params={"format": "json"}).json()
     assert report["scan"]["synthetic"] and report["disclaimer"]
     assert len(report["paths"]) == report["scan"]["summary"]["paths"]
+    assert report["not_evaluated"] and report["not_evaluated"][0]["permissions"]
 
 
 @pytest.mark.parametrize("kind", ["paths", "findings", "assets"])
@@ -190,6 +192,7 @@ def test_catalogues(demo: Site) -> None:
     checks = demo.viewer.get("/checks")["items"]
     assert len([c for c in checks if c["id"].startswith("aws")]) >= 35 or len(checks) >= 35
     assert len(demo.viewer.get("/techniques")["items"]) >= 15
+    assert demo.viewer.get("/techniques")["not_covered"][0].keys() == {"permissions", "reason"}
     policy: dict[str, Any] = demo.viewer.get("/accounts/scanner-policy")
     actions = json.dumps(policy)
     assert "Get" in actions and "Create" not in actions and "Delete" not in actions

@@ -128,6 +128,26 @@ def populate(managed_policies: bool = True) -> dict[str, str]:
     iam.create_role(
         RoleName="fn", AssumeRolePolicyDocument=json.dumps(trust({"Service": "lambda.amazonaws.com"}))
     )
+    for name, service in (("deploy", "cloudformation"), ("build", "codebuild")):
+        document = json.dumps(trust({"Service": f"{service}.amazonaws.com"}))
+        iam.create_role(RoleName=name, AssumeRolePolicyDocument=document)
+    template = {
+        "Parameters": {"Password": {"Type": "String"}},
+        "Resources": {"Topic": {"Type": "AWS::SNS::Topic"}},
+        "Outputs": {"Password": {"Value": {"Ref": "Password"}}},
+    }
+    boto3.client("cloudformation").create_stack(
+        StackName="app", TemplateBody=json.dumps(template), RoleARN=f"arn:aws:iam::{A}:role/deploy",
+        Parameters=[{"ParameterKey": "Password", "ParameterValue": SECRET_VALUE}],
+    )  # fmt: skip
+    boto3.client("codebuild").create_project(
+        name="build", serviceRole=f"arn:aws:iam::{A}:role/build", artifacts={"type": "NO_ARTIFACTS"},
+        source={"type": "S3", "location": "lab-data/source.zip"},
+        environment={
+            "type": "LINUX_CONTAINER", "image": "aws/codebuild/standard:7.0", "computeType": "BUILD_GENERAL1_SMALL",
+            "environmentVariables": [{"name": "TOKEN", "value": SECRET_VALUE, "type": "PLAINTEXT"}],
+        },
+    )  # fmt: skip
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w") as z:
         z.writestr("index.py", "def handler(e, c): return 1")

@@ -104,8 +104,15 @@ def test_normalisation(aws: None) -> None:
 
 
 def test_no_secret_value_reaches_the_snapshot(aws: None) -> None:
+    """Secrets, parameters, variables of functions and build projects, and parameters of stacks."""
     populate()
-    assert SECRET_VALUE not in collect().model_dump_json()
+    snapshot = collect()
+    assert SECRET_VALUE not in snapshot.model_dump_json()
+    stack = one(snapshot, "aws.cloudformation.stack", "app")
+    project = one(snapshot, "aws.codebuild.project", "build")
+    assert stack.config == {"role": f"arn:aws:iam::{A}:role/deploy"}
+    assert project.config == {"role": f"arn:aws:iam::{A}:role/build"}
+    assert snapshot.accounts[0].listed_types == ["aws.cloudformation.stack", "aws.codebuild.project"]
 
 
 def test_collected_account_yields_checks_and_paths(aws: None) -> None:

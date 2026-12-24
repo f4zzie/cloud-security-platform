@@ -87,6 +87,12 @@ READ_OPERATIONS: dict[str, dict[str, str]] = {
         "DescribeInstanceInformation": "ssm:DescribeInstanceInformation",
         "ListTagsForResource": "ssm:ListTagsForResource",
     },
+    # Both answers can hold values of parameters and variables. The collector keeps names and roles.
+    "cloudformation": {"DescribeStacks": "cloudformation:DescribeStacks"},
+    "codebuild": {
+        "ListProjects": "codebuild:ListProjects",
+        "BatchGetProjects": "codebuild:BatchGetProjects",
+    },
     "cloudtrail": {
         "DescribeTrails": "cloudtrail:DescribeTrails",
         "GetTrailStatus": "cloudtrail:GetTrailStatus",
@@ -108,7 +114,10 @@ READ_OPERATIONS: dict[str, dict[str, str]] = {
 READ_VERBS = ("Get", "List", "Describe")
 # Starts a report inside IAM about past use. It changes no resource and grants nothing; AWS
 # lists its access level as "Read".
-READ_EXCEPTIONS = frozenset({("iam", "GenerateServiceLastAccessedDetails")})
+# BatchGetProjects is a read whose name begins with another word.
+READ_EXCEPTIONS = frozenset(
+    {("iam", "GenerateServiceLastAccessedDetails"), ("codebuild", "BatchGetProjects")}
+)
 
 # Reads that would return secrets or customer data. They must never join the list above.
 DATA_OPERATIONS = frozenset(

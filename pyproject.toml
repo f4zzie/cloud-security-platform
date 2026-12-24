@@ -38,7 +38,7 @@ dev = [
   "pytest>=8.3",
   "pytest-cov>=6",
   "httpx>=0.28",
-  "moto[ec2,elbv2,iam,s3,rds,awslambda,kms,secretsmanager,ssm,cloudtrail,guardduty,config,organizations,sts]>=5.0",
+  "moto[ec2,elbv2,iam,s3,rds,awslambda,kms,secretsmanager,ssm,cloudtrail,guardduty,config,organizations,sts,cloudformation]>=5.0",
   "ruff>=0.8",
   "mypy>=1.13",
   "types-pyyaml",
