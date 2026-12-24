@@ -216,7 +216,9 @@ class ScanRunner:
 
     def _guarded(self, db: Session, scan_id: int, work: Callable[[Session, m.Scan], None]) -> None:
         """Run one step; a failure is stored on the scan where the user can see it."""
-        scan = db.get_one(m.Scan, scan_id)
+        scan = db.get(m.Scan, scan_id)
+        if scan is None:
+            return
         collecting = scan.status == "queued"
         try:
             work(db, scan)
@@ -228,7 +230,11 @@ class ScanRunner:
             log.exception("scan failed", extra={"scan_id": scan_id})
             message = f"Internal error. The server log has the details for scan {scan_id}."
         db.rollback()
-        scan = db.get_one(m.Scan, scan_id)
+        db.expire_all()
+        scan = db.get(m.Scan, scan_id)
+        if scan is None:  # deleted while it was worked on: there is nothing left to report about
+            log.warning("scan %s was deleted while it was worked on", scan_id)
+            return
         scan.error, scan.finished_at = message, m.utcnow()
         if collecting:
             scan.status = "failed"
@@ -282,12 +288,16 @@ class ScanRunner:
         db.commit()
         snapshot = store.load_snapshot(db, scan)
         imported = external.findings_for(db, scan)
-        result = assess(snapshot, overrides(db), imported)
-        store.save_assessment(db, scan, result)
-        external.save_links(scan, imported, result.links)
+        chosen = overrides(db)
+        # Computing takes minutes for a large organisation. No transaction may stay open meanwhile: on
+        # SQLite a single uncommitted write would make every login and every change wait.
+        db.commit()
+        result = assess(snapshot, chosen, imported)
         deadline = time.monotonic() + self.settings.choke_point_seconds
         finder = ChokePointFinder(result.context, expired=lambda: time.monotonic() > deadline)
         report = finder.report(result.analysis, verify=self.settings.choke_points_verified)
+        store.save_assessment(db, scan, result)
+        external.save_links(db, scan, imported, result.links)
         scan.choke_points = store.choke_points_dict(report)
         first = scan.analysis_version == 0
         scan.analysis_version += 1

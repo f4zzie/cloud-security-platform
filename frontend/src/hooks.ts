@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext } from "react";
-import { useSearchParams } from "react-router";
+import { useLocation, useSearchParams } from "react-router";
 import { type Params, request, type Scan, type ScanList, type Summary } from "./api";
 
 export function useApi<T>(path: string, params: Params = {}, options: { enabled?: boolean; refetchInterval?: number | false } = {}) {
@@ -53,21 +53,22 @@ export function useChange<Result, Input>(run: (input: Input) => Promise<Result>)
 /** Filters live in the address, so a view can be bookmarked and shared. */
 export function useFilters(): [(name: string) => string, (changes: Record<string, string>) => void] {
   const [params, setParams] = useSearchParams();
+  const { pathname } = useLocation();
   const get = useCallback((name: string) => params.get(name) ?? "", [params]);
   const set = useCallback(
-    (changes: Record<string, string>) =>
-      setParams(
-        (current) => {
-          const next = new URLSearchParams(current);
-          for (const [name, value] of Object.entries(changes)) {
-            if (value) next.set(name, value);
-            else next.delete(name);
-          }
-          return next;
-        },
-        { replace: true },
-      ),
-    [setParams],
+    (changes: Record<string, string>) => {
+      // The address can be ahead of what is on the screen: a delayed change, such as the pause of the
+      // search box, must not take the user back from a page that is just being opened, nor drop a
+      // filter that was set a moment ago.
+      if (window.location.pathname !== pathname) return;
+      const next = new URLSearchParams(window.location.search);
+      for (const [name, value] of Object.entries(changes)) {
+        if (value) next.set(name, value);
+        else next.delete(name);
+      }
+      setParams(next, { replace: true });
+    },
+    [setParams, pathname],
   );
   return [get, set];
 }

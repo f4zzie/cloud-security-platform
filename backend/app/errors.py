@@ -8,6 +8,8 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException
 
 from backend.app.logs import request_id
@@ -79,6 +81,14 @@ def install_error_handlers(app: FastAPI) -> None:
         # The rejected input is left out: it may be a password.
         details = [{"field": ".".join(str(p) for p in e["loc"][1:]), "message": e["msg"]} for e in error.errors()]  # fmt: skip
         return error_response(422, "invalid", "The request is not valid.", details)
+
+    @app.exception_handler(IntegrityError)
+    @app.exception_handler(StaleDataError)
+    async def _changed(request: Request, error: Exception) -> JSONResponse:
+        """Someone else created, changed or deleted the same thing at the same time."""
+        log.warning("conflicting change", exc_info=error, extra={"path": request.url.path})
+        message = "The data was changed by another request at the same time. Load the page again."
+        return error_response(409, "conflict", message)
 
 
 def unexpected_error(error: Exception, path: str) -> JSONResponse:

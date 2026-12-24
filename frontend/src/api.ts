@@ -412,7 +412,7 @@ function describe(details: unknown): string {
     .join("; ");
 }
 
-export async function request<T>(method: string, path: string, options: { params?: Params; body?: unknown } = {}): Promise<T> {
+export async function request<T>(method: string, path: string, options: { params?: Params; body?: unknown; keepalive?: boolean } = {}): Promise<T> {
   const form = options.body instanceof FormData;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (method !== "GET") headers["X-CSRF-Token"] = csrf;
@@ -423,6 +423,7 @@ export async function request<T>(method: string, path: string, options: { params
       method,
       headers,
       credentials: "same-origin",
+      keepalive: options.keepalive ?? false,
       body: options.body === undefined ? undefined : form ? (options.body as FormData) : JSON.stringify(options.body),
     });
   } catch {

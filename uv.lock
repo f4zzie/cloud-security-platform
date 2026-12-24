@@ -448,7 +448,7 @@ requires-dist = [
     { name = "azure-mgmt-network", marker = "extra == 'azure'", specifier = ">=28" },
     { name = "azure-mgmt-storage", marker = "extra == 'azure'", specifier = ">=21" },
     { name = "boto3", specifier = ">=1.35" },
-    { name = "fastapi", specifier = ">=0.115" },
+    { name = "fastapi", specifier = ">=0.121" },
     { name = "google-api-python-client", marker = "extra == 'gcp'", specifier = ">=2.150" },
     { name = "google-auth", marker = "extra == 'gcp'", specifier = ">=2.36" },
     { name = "jinja2", specifier = ">=3.1.6" },
