@@ -11,7 +11,17 @@ from sqlalchemy import select
 from backend.app import models as m
 from backend.app import security
 from backend.app.config import Settings
-from backend.app.deps import COOKIE, Admin, AppSettings, Db, RowId, Viewer, check_origin, client_address
+from backend.app.deps import (
+    COOKIE,
+    DEVICE_COOKIE,
+    Admin,
+    AppSettings,
+    Db,
+    RowId,
+    Viewer,
+    check_origin,
+    client_address,
+)
 from backend.app.services import audit, auth, queries
 
 public = APIRouter(tags=["authentication"])
@@ -72,9 +82,9 @@ def _session_body(user: m.User, csrf: str) -> dict[str, Any]:
     return {"user": {"username": user.username, "role": user.role}, "csrf_token": csrf}
 
 
-def _set_cookie(response: Response, settings: Settings, token: str) -> None:
+def _set_cookie(response: Response, settings: Settings, name: str, value: str, seconds: int) -> None:
     response.set_cookie(
-        COOKIE, token, max_age=settings.session_absolute_hours * 3600, httponly=True, samesite="strict",
+        name, value, max_age=seconds, httponly=True, samesite="strict",
         secure=bool(settings.cookie_secure), path="/",
     )  # fmt: skip
 
@@ -84,10 +94,17 @@ def login(
     body: Credentials, request: Request, response: Response, db: Db, settings: AppSettings
 ) -> dict[str, Any]:
     check_origin(request)
-    user, token = auth.login(
-        db, settings, body.username, body.password, client_address(request), request.cookies.get(COOKIE)
+    user, token, device = auth.login(
+        db,
+        settings,
+        body.username,
+        body.password,
+        client_address(request),
+        request.cookies.get(COOKIE),
+        request.cookies.get(DEVICE_COOKIE),
     )
-    _set_cookie(response, settings, token)
+    _set_cookie(response, settings, COOKIE, token, settings.session_absolute_hours * 3600)
+    _set_cookie(response, settings, DEVICE_COOKIE, device, security.DEVICE_DAYS * 86400)
     return _session_body(user, security.csrf_token(settings.secret_key.get_secret_value(), token))
 
 

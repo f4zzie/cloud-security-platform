@@ -50,10 +50,14 @@ class AwsCollector:
             infrastructure.collect_load_balancers(reader, region)
             data.collect_databases(reader, region)
             data.collect_functions(reader, region)
+            data.collect_service_resources(reader, region)
             data.collect_secrets(reader, region, keys)
             data.collect_logging(reader, region)
+        account.listed_types = ["aws.cloudformation.stack", "aws.codebuild.project"]
         progress(f"{label}: buckets")
         data.collect_buckets(reader, keys)
+        if session.lost:
+            progress(f"{label}: {session.lost}. The rest is recorded as not read.")
         return reader, account
 
     @staticmethod

@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from analyzers.checks import CHECKS
+from attack_paths.escalation import NOT_COVERED
 from backend.app import models as m
 from backend.app.services import queries
 
@@ -23,6 +24,11 @@ _environment = Environment(
     trim_blocks=True,
     lstrip_blocks=True,
 )
+
+LIMITS = {
+    "arrivals_per_node": "some resources can be reached in more ways than are followed",
+    "max_steps": "some routes are longer than the longest one followed",
+}
 
 CSV_KINDS = ("paths", "findings", "assets")
 
@@ -49,12 +55,15 @@ def build(db: Session, scan: m.Scan) -> dict[str, Any]:
         "external_findings": [queries.external_dict(e) for e in imported],
         "blocked_steps": queries.blocked(db, scan),
         "coverage_gaps": queries.gaps(db, scan),
+        "not_evaluated": [{"permissions": p, "reason": r} for p, r in NOT_COVERED] if scan.provider == "aws" else [],
         "remediation": [queries.remediation_dict(r) for r in remediation],
     }  # fmt: skip
 
 
 def html(db: Session, scan: m.Scan) -> str:
-    return _environment.get_template("report.html").render(report=build(db, scan), max_paths=MAX_PATHS)
+    return _environment.get_template("report.html").render(
+        report=build(db, scan), max_paths=MAX_PATHS, limits=LIMITS
+    )
 
 
 def safe_cell(value: Any) -> Any:

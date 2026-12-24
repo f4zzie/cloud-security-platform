@@ -95,8 +95,16 @@ def findings_for(db: Session, scan: m.Scan) -> list[m.ExternalFindingRow]:
     return list(db.scalars(select(row).where(row.account_id.in_(_account_ids(scan))).order_by(row.id)))
 
 
-def save_links(scan: m.Scan, rows: Sequence[m.ExternalFindingRow], links: Sequence[Correlation]) -> None:
+def save_links(
+    db: Session, scan: m.Scan, rows: Sequence[m.ExternalFindingRow], links: Sequence[Correlation]
+) -> None:
+    """Rows that a newer import replaced meanwhile are left out; that import asked for a new analysis."""
+    table = m.ExternalFindingRow
+    current = {i for part in chunks([r.id for r in rows]) for i in db.scalars(select(table.id).where(table.id.in_(part)))}  # fmt: skip
     for row, link in zip(rows, links, strict=True):
+        if row.id not in current:
+            db.expunge(row)
+            continue
         row.scan_id = scan.id
         row.asset_id, row.native_check = link.asset_id, link.native_check
         row.relation, row.raises_risk = link.relation, link.raises_risk

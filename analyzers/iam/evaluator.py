@@ -25,12 +25,48 @@ from typing import Any, Literal
 from analyzers.iam.conditions import ConditionResult, evaluate_block, substitute
 from analyzers.iam.context import Context
 from analyzers.iam.patterns import escape_wildcards, resource_match
-from analyzers.iam.policy import Policy, PrincipalSpec, Statement, names_action
+from analyzers.iam.policy import Policy, PrincipalSpec, Statement
 from analyzers.iam.tri import Tri, all3, any3
 
 PrincipalKind = Literal["user", "role", "root", "service", "federated", "anonymous"]
 # None stands for a policy that exists or may exist but could not be read.
 PolicySet = Sequence[Policy | None]
+
+
+class OrgLevels(tuple[PolicySet, ...]):
+    """The organisation policies of one account, level by level.
+
+    Most of them, such as AWS's FullAWSAccess, answer the same for every resource. Such an answer is
+    worked out once per action.
+    """
+
+    _fixed: dict[str, tuple[Tri, tuple[Match, ...]] | None]
+
+    def __new__(cls, levels: Iterable[PolicySet]) -> OrgLevels:
+        made = super().__new__(cls, levels)
+        made._fixed = {}
+        return made
+
+    def fixed(self, action: str, layer: str) -> tuple[Tri, tuple[Match, ...]] | None:
+        """Result and matching statements if they depend on nothing but the action, else None."""
+        if action not in self._fixed:
+            self._fixed[action] = self._work_out(action, layer)
+        return self._fixed[action]
+
+    def _work_out(self, action: str, layer: str) -> tuple[Tri, tuple[Match, ...]] | None:
+        result, matches = Tri.TRUE, list[Match]()
+        for level in self:
+            found: list[Match] = []
+            for policy in level:
+                if policy is None:
+                    return None
+                for statement in policy.naming(action):
+                    if statement.resources != ("*",) or statement.condition:
+                        return None
+                    found.append(_certain_match(policy, layer, statement, ""))
+            result = result & _allows(found)
+            matches.extend(found)
+        return result, tuple(matches)
 
 
 class Outcome(Enum):
@@ -200,6 +236,9 @@ def _resource_applies(
         return Tri.TRUE, []
     results: list[Tri] = []
     notes: list[str] = []
+    if not any("${" in pattern for pattern in patterns):
+        named = any(resource_match(pattern, resource) for pattern in patterns)
+        return Tri.of(named is (statement.resources is not None)), []
     for pattern in patterns:
         sub = substitute(pattern, context, variables, escape_wildcards)
         if sub.text is not None:
@@ -224,14 +263,30 @@ def _loosen(pattern: str) -> str:
     return out + rest
 
 
+def _certain_match(policy: Policy, layer: str, statement: Statement, grant: str) -> Match:
+    """The match of a statement that applies without conditions; one object serves every request."""
+    key = (layer, statement.index, grant)
+    if key not in policy.certain:
+        policy.certain[key] = Match(
+            layer,
+            policy.name,
+            policy.arn,
+            statement.label,
+            statement.index,
+            statement.effect,
+            Tri.TRUE,
+            grant,
+        )
+    found: Match = policy.certain[key]
+    return found
+
+
 def match_policy(
     policy: Policy, layer: str, request: Request, context: Context, resource_based: bool
 ) -> list[Match]:
     """Statements of ``policy`` that apply (TRUE) or may apply (UNKNOWN)."""
     matches: list[Match] = []
-    for statement in policy.statements:
-        if not names_action(statement, request.action):
-            continue
+    for statement in policy.naming(request.action):
         grant, notes = "", list[str]()
         applies = Tri.TRUE
         if resource_based:
@@ -242,7 +297,12 @@ def match_policy(
         on_resource, resource_notes = _resource_applies(
             statement, request.resource, context, policy.variables
         )
+        if on_resource is Tri.FALSE:
+            continue
         notes.extend(resource_notes)
+        if applies is Tri.TRUE and on_resource is Tri.TRUE and not statement.condition and not notes:
+            matches.append(_certain_match(policy, layer, statement, grant))
+            continue
         conditions = evaluate_block(statement.condition, context, policy.variables)
         result = applies & on_resource & all3(c.result for c in conditions)
         if result is Tri.FALSE:
@@ -296,6 +356,9 @@ class _Collector:
         if levels is None:
             self.unreadable.append(f"{layer.replace('_', ' ')} policies could not be read")
             return Tri.UNKNOWN
+        if isinstance(levels, OrgLevels) and (fixed := levels.fixed(self.request.action, layer)):
+            self.matches.extend(fixed[1])
+            return fixed[0]
         return all3(self.policies(level, layer)[0] for level in levels)
 
 

@@ -9,7 +9,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import asdict
 from typing import Any
 
-from sqlalchemy import delete, insert, select
+from sqlalchemy import delete, insert, select, update
 from sqlalchemy.orm import Session
 
 from analyzers.model import Account, Asset, CoverageGap, Snapshot
@@ -18,6 +18,7 @@ from attack_paths.analysis import RiskContext
 from attack_paths.assessment import Assessment
 from attack_paths.chokepoints import ChokePoint, ChokePointReport
 from backend.app import models as m
+from backend.app.errors import NotFound
 
 CHUNK = 400
 
@@ -271,8 +272,18 @@ def previous_scan(db: Session, scan: m.Scan) -> m.Scan | None:
     return db.scalar(query.order_by(m.Scan.collected_at.desc(), m.Scan.id.desc()).limit(1))
 
 
+def require_scan(db: Session, scan: m.Scan) -> None:
+    """Raise if the scan was deleted after ``scan`` was loaded."""
+    found = select(m.Scan.id).where(m.Scan.id == scan.id, m.Scan.created_at == scan.created_at)
+    if db.scalar(found) is None:
+        raise NotFound("The scan was deleted in the meantime.")
+
+
 def delete_scan(db: Session, scan: m.Scan) -> None:
     """Remove a scan and the asset versions that no other scan uses."""
+    # SQLite may give the number to the next scan, which has to count as newer than this one.
+    item = m.RemediationItem
+    db.execute(update(item).where(item.seen_scan_id == scan.id).values(seen_scan_id=scan.id - 1))
     db.delete(scan)
     db.flush()
     used = select(m.ScanAsset.version_id)

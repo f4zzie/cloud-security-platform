@@ -151,6 +151,28 @@ def test_finding_to_accepted_risk(login: Login, shot: Shot) -> None:
     expect(page.locator("tbody")).to_contain_text("Accepted until")
 
 
+def test_pending_search_does_not_undo_a_navigation(login: Login) -> None:
+    """The search box waits 300 ms. Leaving the page just before that must not lead back to it."""
+    page = login()
+    page.context.new_cdp_session(page).send("Emulation.setCPUThrottlingRate", {"rate": 6})
+    for wait in (230, 270, 290):
+        page.goto("/scan/2/findings")
+        expect(page.locator("tbody tr").first).to_be_visible()
+        page.evaluate(
+            """wait => {
+                const input = document.querySelector("input[type=search]");
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "MFA");
+                input.dispatchEvent(new Event("input", { bubbles: true }));
+                const link = [...document.querySelectorAll("nav a")].find(a => a.textContent === "Remediation");
+                setTimeout(() => link.click(), wait);
+            }""",
+            wait,
+        )
+        expect(page.get_by_role("heading", name="Remediation", exact=True)).to_be_visible()
+        page.wait_for_timeout(700)  # longer than the pause of the search box
+        assert page.url.endswith("/remediation"), f"after {wait} ms: {page.url}"
+
+
 def test_iam_explorer(login: Login, shot: Shot) -> None:
     page = login()
     page.goto("/scan/2/iam")
@@ -175,6 +197,20 @@ def test_history(login: Login, shot: Shot) -> None:
     shot("history")
     page.locator("summary", has_text="contractor-raj").click()
     expect(page.locator("details[open]").get_by_label("After").first).to_contain_text("incident-debug")
+
+
+def test_coverage_names_what_is_not_evaluated(
+    login: Callable[..., Page], shot: Callable[[str], None]
+) -> None:
+    page = login()
+    page.get_by_role("link", name="Coverage").click()
+    panel = page.locator("section").filter(has=page.get_by_role("heading", name="escalation techniques"))
+    expect(panel.get_by_text("ecs:ExecuteCommand")).to_be_visible()
+    panel.get_by_text("techniques are evaluated").click()
+    expect(panel.get_by_role("link", name="Rewrite a bucket policy to admit oneself")).to_be_visible()
+    panel.scroll_into_view_if_needed()
+    panel.evaluate("e => e.scrollIntoView()")
+    shot("coverage")
 
 
 def test_inventory_and_override(login: Login, shot: Shot) -> None:
@@ -263,6 +299,7 @@ def test_accounts_users_and_roles(login: Login, page: Page) -> None:
     page.goto("/audit")
     expect(page.locator("tbody")).to_contain_text("user.create")
     page.get_by_role("button", name="Log out").click()
+    expect(page.get_by_label("User name")).to_be_visible()
 
     login("reader", "a-long-enough-one")
     expect(page.get_by_role("link", name="Users", exact=True)).to_have_count(0)

@@ -5,8 +5,11 @@
       "Sid": "CspmReadConfiguration",
       "Effect": "Allow",
       "Action": [
+        "cloudformation:DescribeStacks",
         "cloudtrail:DescribeTrails",
         "cloudtrail:GetTrailStatus",
+        "codebuild:BatchGetProjects",
+        "codebuild:ListProjects",
         "config:DescribeConfigurationRecorderStatus",
         "config:DescribeConfigurationRecorders",
         "ec2:DescribeFlowLogs",

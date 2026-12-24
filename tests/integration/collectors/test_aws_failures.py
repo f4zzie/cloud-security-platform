@@ -21,6 +21,8 @@ LISTINGS = [
     ("DescribeLoadBalancers", "aws.elbv2.load_balancer"),
     ("DescribeDBInstances", "aws.rds.instance"),
     ("ListFunctions", "aws.lambda.function"),
+    ("DescribeStacks", "aws.cloudformation.stack"),
+    ("ListProjects", "aws.codebuild.project"),
     ("ListKeys", "aws.kms.key"),
     ("ListSecrets", "aws.secretsmanager.secret"),
     ("DescribeParameters", "aws.ssm.parameter"),

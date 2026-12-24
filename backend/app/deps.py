@@ -19,6 +19,7 @@ from backend.app.services.cache import AnalysisCache
 from backend.app.services.scans import ScanRunner
 
 COOKIE = "cspm_session"
+DEVICE_COOKIE = "cspm_device"
 CSRF_HEADER = "X-CSRF-Token"
 SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 
@@ -43,7 +44,9 @@ def get_cache(request: Request) -> AnalysisCache:
     return cache
 
 
-Db = Annotated[Session, Depends(get_db)]
+# The session ends before the answer is sent: whatever a handler did not commit is gone by then, and a
+# slow client holds no database connection. Every handler that writes commits itself.
+Db = Annotated[Session, Depends(get_db, scope="function")]
 AppSettings = Annotated[Settings, Depends(get_app_settings)]
 Runner = Annotated[ScanRunner, Depends(get_runner)]
 Cache = Annotated[AnalysisCache, Depends(get_cache)]

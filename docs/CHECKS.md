@@ -80,7 +80,7 @@ are given only where the check answers the same question.
 | [`gcp-firewall-admin-ports`](https://cloud.google.com/iap/docs/using-tcp-forwarding) | Firewall rules do not open SSH or RDP to everyone | high |  |
 | [`gcp-primitive-roles`](https://cloud.google.com/iam/docs/best-practices-service-accounts) | Service accounts do not hold Owner or Editor on the project | high |  |
 
-## Privilege-escalation techniques (29)
+## Privilege-escalation techniques (42)
 
 | Technique | Permissions | Also needed |
 |---|---|---|
@@ -97,19 +97,47 @@ are given only where the check answers the same question.
 | [Set a console password for a user without one](https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/) | `iam:CreateLoginProfile` | The user has no console password. |
 | [Change another user's console password](https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/) | `iam:UpdateLoginProfile` | The user has a console password; MFA, if enabled, still applies. |
 | [Rewrite a role's trust policy](https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/) | `iam:UpdateAssumeRolePolicy` | The role is in the caller's account. |
+| [Replace the metadata of a SAML provider that a role trusts](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UpdateSAMLProvider.html) | `iam:UpdateSAMLProvider` | A role trusts a SAML provider of the caller's account. |
 | [Add permissions to a role one can assume](https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/) | `sts:AssumeRole`, `iam:AttachRolePolicy or iam:PutRolePolicy` | The caller can already assume the role. |
 | [Launch an instance with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `ec2:RunInstances` | The role has an instance profile and trusts EC2. |
 | [Create and invoke a function with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `lambda:CreateFunction`, `lambda:InvokeFunction` | The role trusts Lambda. |
 | [Create a function with a privileged role and let another account invoke it](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `lambda:CreateFunction`, `lambda:AddPermission` | The role trusts Lambda. |
-| [Create a function with a privileged role and connect an event source](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `lambda:CreateFunction`, `lambda:CreateEventSourceMapping` | The role trusts Lambda and can read the event source. |
-| [Run a container task with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `ecs:RegisterTaskDefinition`, `ecs:RunTask` | The role trusts ECS tasks and a cluster exists. |
+| [Create a function with a privileged role and connect an event source](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `lambda:CreateFunction`, `lambda:CreateEventSourceMapping` | The role trusts Lambda and can read the event source. Always conditional: the role must be able to read a queue, stream or table that the caller can write to. |
+| [Run a container task with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `ecs:RegisterTaskDefinition`, `ecs:RunTask` | The role trusts ECS tasks and a cluster exists. Always conditional: an ECS cluster must exist (clusters are not collected). |
 | [Create and start a Glue job with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `glue:CreateJob`, `glue:StartJobRun` | The role trusts Glue. |
 | [Create a stack that acts with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `cloudformation:CreateStack` | The role trusts CloudFormation. |
 | [Create and start a build project with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `codebuild:CreateProject`, `codebuild:StartBuild` | The role trusts CodeBuild. |
 | [Create and open a notebook with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `sagemaker:CreateNotebookInstance`, `sagemaker:CreatePresignedNotebookInstanceUrl` | The role trusts SageMaker. |
 | [Create and start a state machine with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `states:CreateStateMachine`, `states:StartExecution` | The role trusts Step Functions. |
+| [Request a spot instance with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `ec2:RequestSpotInstances` | The role has an instance profile and trusts EC2. |
+| [Let an Auto Scaling group launch instances with a privileged role](https://docs.aws.amazon.com/autoscaling/ec2/userguide/launch-configurations.html) | `iam:PassRole`, `autoscaling:CreateLaunchConfiguration`, `autoscaling:CreateAutoScalingGroup` | The role has an instance profile and trusts EC2. Always conditional: the account must still accept new launch configurations (AWS refuses them in accounts created since October 2024). |
+| [Run statements in a Glue session with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `glue:CreateSession`, `glue:RunStatement` | The role trusts Glue. |
+| [Run a training container with a privileged role](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html) | `iam:PassRole`, `sagemaker:CreateTrainingJob` | The role trusts SageMaker. |
+| [Update a stack that acts with a privileged role](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html) | `cloudformation:UpdateStack` | The stack has a service role. |
+| [Change a stack that acts with a privileged role through a change set](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-iam-servicerole.html) | `cloudformation:CreateChangeSet`, `cloudformation:ExecuteChangeSet` | The stack has a service role. |
+| [Start a build with commands of one's own](https://docs.aws.amazon.com/codebuild/latest/APIReference/API_StartBuild.html) | `codebuild:StartBuild` | The build project has a service role. |
+| [Change the commands of a build project](https://docs.aws.amazon.com/codebuild/latest/APIReference/API_UpdateProject.html) | `codebuild:UpdateProject` | The build project has a service role. Always conditional: a build must start afterwards, by codebuild:StartBuild or by the project's normal trigger. |
 | [Run commands on an instance through Systems Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/run-command.html) | `ssm:SendCommand` | The instance is managed by Systems Manager. |
 | [Open a session on an instance through Systems Manager](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager.html) | `ssm:StartSession` | The instance is managed by Systems Manager. |
 | [Replace an instance's user data and restart it](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/user-data.html) | `ec2:ModifyInstanceAttribute`, `ec2:StopInstances`, `ec2:StartInstances` | The instance runs its user data at boot. |
 | [Replace the code of a function](https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/) | `lambda:UpdateFunctionCode` | The function is invoked afterwards, by the caller or by its normal trigger. |
 | [Load a layer into a function](https://rhinosecuritylabs.com/aws/aws-privilege-escalation-methods-mitigation/) | `lambda:UpdateFunctionConfiguration` | The function is invoked afterwards, by the caller or by its normal trigger. |
+| [Log in to an instance with a temporary SSH key](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-connect-configure-IAM-role.html) | `ec2-instance-connect:SendSSHPublicKey` | The caller reaches the SSH port, and the instance has EC2 Instance Connect. Always conditional: EC2 Instance Connect must be installed on the instance (not readable). |
+| [Rewrite a bucket policy to admit oneself](https://docs.aws.amazon.com/AmazonS3/latest/API/API_PutBucketPolicy.html) | `s3:PutBucketPolicy` | The bucket is in the caller's account. |
+| [Rewrite the policy of a secret to admit oneself](https://docs.aws.amazon.com/secretsmanager/latest/apireference/API_PutResourcePolicy.html) | `secretsmanager:PutResourcePolicy` | The secret is in the caller's account. |
+| [Rewrite the policy of a KMS key to decrypt a data store](https://docs.aws.amazon.com/kms/latest/APIReference/API_PutKeyPolicy.html) | `kms:PutKeyPolicy` | The caller may read the data store except for its key, which is in the caller's account. |
+
+Known techniques that are not evaluated. The Coverage page and every HTML report list them too.
+
+| Permissions | Reason |
+|---|---|
+| ecs:ExecuteCommand, ecs:UpdateService | running containers and their roles are not collected |
+| glue:UpdateJob, glue:UpdateDevEndpoint, sagemaker:CreatePresignedNotebookInstanceUrl on an existing notebook | existing jobs, endpoints and notebooks are not collected |
+| states:UpdateStateMachine, apprunner:UpdateService, datapipeline:PutPipelineDefinition | existing workflows, services and pipelines are not collected |
+| ec2:CreateLaunchTemplateVersion, autoscaling:UpdateAutoScalingGroup | launch templates and Auto Scaling groups are not collected |
+| ec2:AssociateIamInstanceProfile, ec2:ReplaceIamInstanceProfileAssociation | needs code on an instance first; the combination is not evaluated |
+| ec2-instance-connect:SendSerialConsoleSSHPublicKey, ec2-instance-connect:OpenTunnel | serial console access and Instance Connect endpoints are not collected |
+| s3:PutBucketAcl, s3:PutObjectAcl, kms:CreateGrant | other ways to open a bucket or a key are not evaluated |
+| iam:DeactivateMFADevice, iam:CreateVirtualMFADevice | removing a second factor is not evaluated; a password change stays conditional |
+| iam:DetachUserPolicy, iam:DeleteRolePolicy and similar | removing a policy that denies something is not evaluated |
+| iam:PassRole to services outside the catalogue | shown as a role that can be passed, not as an escalation |

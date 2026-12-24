@@ -413,9 +413,6 @@ def report(
     format: Literal["html", "json", "csv"] = "html",
     kind: Literal["paths", "findings", "assets"] = "paths",
 ) -> Response:
-    audit.record(
-        db, caller.name, "report.download", str(scan.id), format=format, kind=kind if format == "csv" else ""
-    )
     if format == "csv":
         text = reports.as_csv(db, scan, kind)
         response = Response(
@@ -428,5 +425,10 @@ def report(
     else:
         headers = {**_attachment(f"report-scan-{scan.id}.html"), "Content-Security-Policy": REPORT_CSP}
         response = Response(reports.html(db, scan), media_type="text/html; charset=utf-8", headers=headers)
+    store.require_scan(db, scan)
+    # Recorded last: building a report takes a while, and a write would lock out others meanwhile.
+    audit.record(
+        db, caller.name, "report.download", str(scan.id), format=format, kind=kind if format == "csv" else ""
+    )
     db.commit()
     return response
