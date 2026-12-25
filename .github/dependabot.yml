@@ -21,6 +21,8 @@ updates:
     schedule: {interval: weekly}
     cooldown: {default-days: 7}
     groups: {all: {patterns: ["*"], update-types: [minor, patch]}}
+    # The image that Compose builds from this repository has no registry; looking it up on Docker Hub fails the job.
+    ignore: [{dependency-name: "cloud-security-platform"}]
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}
